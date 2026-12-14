@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Counter } from "@/features/examples/components/Counter";
+import { HealthCheck } from "@/features/examples/components/HealthCheck";
 import { Section } from "@/shared/components/Layout";
 import { Typography } from "@/shared/components/ui/Typography";
 import { buttonVariants } from "@/shared/shadcn/components/ui/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/shadcn/components/ui/card";
 
-export const metadata = { title: "Exemplos | Next Shadcn Starter" };
+export const metadata = { title: "Exemplos" };
 
 export default function ExamplesPage() {
   return (
@@ -13,11 +15,15 @@ export default function ExamplesPage() {
         <Typography variant="h1">Exemplos</Typography>
         <Card>
           <CardHeader>
-            <CardTitle>Kit de componentes</CardTitle>
+            <CardTitle>TanStack Query</CardTitle>
           </CardHeader>
           <CardContent>
-            <Typography>Os componentes compartilhados usam os tokens do tema ativo.</Typography>
+            <HealthCheck />
           </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Zustand</CardTitle></CardHeader>
+          <CardContent><Counter initialCount={0} /></CardContent>
         </Card>
         <Link className={buttonVariants({ variant: "outline", className: "self-start" })} href="/">
           Voltar ao início

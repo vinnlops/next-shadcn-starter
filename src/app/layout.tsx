@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { ThemeProvider } from "@/core/providers/theme-provider";
+import { AppProviders } from "@/core/providers/app-providers";
+import { publicEnv } from "@/core/config/public-env";
 import { ThemeSelector } from "@/shared/components/ThemeSelector";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Next Shadcn Starter",
+  title: { default: publicEnv.appName, template: "%s | " + publicEnv.appName },
   description: "Starter com Next.js e App Router.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={GeistSans.variable + " " + GeistMono.variable}>
+    <html lang={publicEnv.defaultLanguage} suppressHydrationWarning className={GeistSans.variable + " " + GeistMono.variable}>
       <body className="min-h-svh antialiased">
-        <ThemeProvider>
+        <AppProviders>
           <header className="mx-auto flex w-full max-w-5xl justify-end px-4 py-4">
             <ThemeSelector />
           </header>
           {children}
-        </ThemeProvider>
+        </AppProviders>
       </body>
     </html>
   );
