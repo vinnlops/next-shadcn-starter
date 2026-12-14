@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
 import * as React from "react"
 import { cn } from "cn"
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
-} from "embla-carousel-react"
+} from "@animate-ui/react/primitives/carousel"
 
 import { Button } from "@/shared/shadcn/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"

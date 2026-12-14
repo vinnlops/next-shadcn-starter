@@ -1,12 +1,15 @@
+"use client";
+
 import * as React from "react"
+import * as PaginationPrimitive from "@animate-ui/react/primitives/pagination"
 import { cn } from "cn"
 
 import { Button } from "@/shared/shadcn/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+function Pagination({ className, ...props }: React.ComponentProps<typeof PaginationPrimitive.Root>) {
   return (
-    <nav
+    <PaginationPrimitive.Root
       role="navigation"
       aria-label="pagination"
       data-slot="pagination"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AnimatedDialog } from "@/features/examples/components/AnimatedDialog";
 import { Counter } from "@/features/examples/components/Counter";
 import { HealthCheck } from "@/features/examples/components/HealthCheck";
 import { Section } from "@/shared/components/Layout";
@@ -25,7 +26,11 @@ export default function ExamplesPage() {
           <CardHeader><CardTitle>Zustand</CardTitle></CardHeader>
           <CardContent><Counter initialCount={0} /></CardContent>
         </Card>
-        <Link className={buttonVariants({ variant: "outline", className: "self-start" })} href="/">
+        <Card>
+          <CardHeader><CardTitle>Animate UI</CardTitle></CardHeader>
+          <CardContent><AnimatedDialog /></CardContent>
+        </Card>
+        <Link transitionTypes={["nav-back"]} className={buttonVariants({ variant: "outline", className: "self-start" })} href="/">
           Voltar ao início
         </Link>
       </Section>
