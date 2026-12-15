@@ -24,6 +24,7 @@ export async function menu(commands: readonly Command[]) {
     "Features e Screens": ["feature", "screen", "resource"],
     Rotas: ["route"],
     "Temas e tokens": ["theme", "token"],
+    Traduções: ["language", "translation"],
     Módulos: ["module"],
     Infraestrutura: ["core", "style", "query"],
     Arquitetura: ["arch"],
@@ -80,7 +81,8 @@ export async function complete(cmd: string, project: Project, f: Flags) {
     return themePrompt(cmd, project, f);
   }
   if (cmd.startsWith("module:")) {
-    f.name ??= await choose("Módulo", ["session"]);
+    f.name ??= await choose("Módulo", ["session", "i18n"]);
+    if (f.name === "i18n") return;
     if (!f.edit && (cmd === "module:add" || cmd === "module:configure")) {
       const { configurePrompt } = await import("./module-prompts.mts");
       await configurePrompt(config.modules?.session, f, cmd === "module:add");

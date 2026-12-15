@@ -1,0 +1,38 @@
+"use client";
+import {useEffect,useSyncExternalStore} from "react";
+import {useRouter} from "next/navigation";
+import {settings} from "./catalog.generated";
+import {detect,resolve,translator,type Language} from "./language";
+const event="starter:language";
+function subscribe(callback:()=>void){
+ window.addEventListener(event,callback);
+ window.addEventListener("languagechange",callback);
+ return ()=>{window.removeEventListener(event,callback);window.removeEventListener("languagechange",callback)};
+}
+const fallback=()=>settings.defaultLanguage;
+const detected=()=>detect(navigator.languages);
+function current(){
+ const saved=document.cookie.split("; ").find(c=>c.startsWith("starter_locale="))?.split("=")[1];
+ return resolve(saved,detected());
+}
+export function useLocale(){return useSyncExternalStore(subscribe,current,fallback)}
+export function LocaleSync(){
+ const language=useLocale();
+ useEffect(()=>{
+ document.documentElement.lang=language;
+ document.documentElement.dir=settings.languages.find(l=>l.code===language)?.direction??"ltr";
+ },[language]);
+ return null;
+}
+export function useLanguage(){
+ const language=useLocale(),router=useRouter();
+ const detectedLanguage=useSyncExternalStore(subscribe,detected,fallback);
+ const ready=useSyncExternalStore(subscribe,()=>true,()=>false);
+ function setLanguage(code:Language){
+ if(!settings.languages.some(l=>l.code===code))throw Error("Idioma indisponível");
+ document.cookie="starter_locale="+code+"; Path=/; SameSite=Lax"+(settings.persist?"; Max-Age=31536000":"");
+ window.dispatchEvent(new Event(event));
+ router.refresh();
+ }
+ return {...translator(language,detectedLanguage),isReady:ready,isLoading:!ready,setLanguage,resetLanguage:()=>setLanguage(settings.defaultLanguage)};
+}

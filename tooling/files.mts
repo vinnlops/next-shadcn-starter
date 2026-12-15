@@ -65,6 +65,8 @@ export type Change = {
   content: string | null;
 };
 export type Settings = {
+  translations?: Change[];
+  retireLanguage?: Set<string>;
   retireSession?: Set<string>;
   edits?: Change[];
   reconcile?: Set<string>;
@@ -80,16 +82,43 @@ function isAdapter(path: string) {
 export async function plan(
   project: Project,
   outputs: Output[],
-  { reconcile, repair = false, eject, edits = [], retireSession }: Settings = {},
+  {
+    reconcile,
+    repair = false,
+    eject,
+    edits = [],
+    translations = [],
+    retireLanguage,
+    retireSession,
+  }: Settings = {},
 ) {
   const { root, config, manifest, snapshots } = project;
   const files = { ...manifest.files };
   const changes: Change[] = [];
   const names = new Set<string>();
-  for (const path of retireSession ?? []) {
+  for (const change of translations) {
+    const { path, previous, content } = change;
+    if (
+      !/^src\/core\/i18n\/messages\/[A-Za-z0-9-]+\/[A-Za-z0-9_]+\.json$/.test(path) ||
+      (files[path] && files[path].generator !== "i18n")
+    )
+      throw Error("Arquivo inválido: " + path);
+    if (previous === null && (await read(root, path)) !== null) throw Error("Arquivo já existe: " + path);
+    if (content === null) delete files[path];
+    else
+      files[path] = {
+        hash: hash(content),
+        generator: "i18n",
+        ownership: "scaffolded",
+        resources: ["i18n"],
+        templateVersion: 1,
+      };
+    changes.push(change);
+  }
+  for (const path of retireLanguage ?? retireSession ?? []) {
     const entry = files[path];
-    if (entry?.generator !== "session" || entry.ownership === "manual")
-      throw Error("Arquivo sem vínculo com session: " + path);
+    if (entry?.generator !== (retireLanguage ? "i18n" : "session") || entry.ownership === "manual")
+      throw Error("Arquivo sem vínculo com o módulo: " + path);
     const previous = await read(root, path);
     if (previous === null || hash(previous) !== entry.hash)
       throw Error("Arquivo ausente ou personalizado: " + path);
@@ -135,7 +164,7 @@ export async function plan(
     names.add(path.toLowerCase());
     const previous = await read(root, path);
     const entry = files[path];
-    if (generator === "session" && previous !== null && entry?.generator !== "session")
+    if (["i18n", "session"].includes(generator) && previous !== null && entry?.generator !== generator)
       throw Error("Arquivo reservado ao desenvolvedor: " + path);
     if (ownership === "scaffolded" && previous !== null && entry?.ownership === "scaffolded") continue;
     if (previous !== null && (!entry || entry.ownership !== ownership || ownership !== "managed")) {

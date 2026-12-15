@@ -1,3 +1,4 @@
+import { languageOutputs } from "./languages.mts";
 import { themeOutputs } from "./themes.mts";
 import { sessionOutputs } from "./session.mts";
 import { plan, type Project } from "./files.mts";
@@ -17,6 +18,7 @@ export async function allOutputs(project: Project) {
   return [
     ...coreOutputs(project.config),
     ...files,
+    ...(await languageOutputs(project)),
     ...(await themeOutputs(project)),
     ...(await compositionOutputs(project)),
     ...(await routeOutputs(project)),

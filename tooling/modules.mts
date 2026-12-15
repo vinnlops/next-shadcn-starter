@@ -1,15 +1,14 @@
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { languageInfo, languageModule } from "./language-commands.mts";
+import { openEditor } from "./editor.mts";
 import { z } from "zod";
-import { register, execute, safePrompt, type Flags } from "./command.mts";
+import { register, execute, type Flags } from "./command.mts";
 import { sessionSettings } from "./schema.mts";
 import { coreOutputs } from "./core.mts";
 import { editableFiles, sessionRoot, sessionOutputs, clientRoute } from "./session.mts";
-import { safePath, read, type Project } from "./files.mts";
+import { read, type Project } from "./files.mts";
 import { routeInventory } from "./routes.mts";
 
-const moduleName = ["--name <name>", "session"];
+const moduleName = ["--name <name>", "session | i18n"];
 const settings = [
   ["--adapter <mode>", "custom | http"],
   ["--endpoint <path>", "caminho no backend API_URL"],
@@ -30,35 +29,8 @@ async function editor(p: Project, f: Flags) {
   const path = sessionRoot + editableFiles[f.edit as keyof typeof editableFiles];
   if (!describe(p).files.includes(path) || (await read(p.root, path)) === null)
     throw Error("Arquivo não instalado: " + path);
-  const file = await safePath(p.root, path);
-  if (!safePrompt(f) || f.diff || f.dryRun) return { file };
-  const vscode =
-    process.platform === "win32"
-      ? [
-          process.env.LOCALAPPDATA &&
-            join(process.env.LOCALAPPDATA, "Programs", "Microsoft VS Code", "Code.exe"),
-          process.env.ProgramFiles && join(process.env.ProgramFiles, "Microsoft VS Code", "Code.exe"),
-        ].find((v) => v && existsSync(v))
-      : undefined;
-  for (const command of [process.env.VISUAL, process.env.EDITOR, vscode, "code"]) {
-    if (!command) continue;
-    const args = existsSync(command)
-      ? [command]
-      : [...command.matchAll(/"([^"]+)"|'([^']+)'|([^\s]+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
-    if (!args.length) continue;
-    const opened = await new Promise<boolean>((resolve) => {
-      const child = spawn(args[0], [...args.slice(1), file], { stdio: "inherit", shell: false });
-      child.once("error", () => resolve(false));
-      child.once("spawn", () => {
-        child.unref();
-        resolve(true);
-      });
-    });
-    if (opened) return { file, opened: true };
-  }
-  return { file, opened: false };
+  return openEditor(p, f, path);
 }
-
 export async function changeModule(p: Project, f: Flags, op: "add" | "configure" | "remove") {
   const old = p.config.modules?.session;
   if (op === "add" && old) throw Error("Session já instalado. Use module:configure.");
@@ -126,14 +98,18 @@ export async function changeModule(p: Project, f: Flags, op: "add" | "configure"
         ? "Confira API_URL, cookie e o schema antes de consultar a sessão."
         : "Implemente customSession em src/core/session/adapter.ts antes de consultar a sessão.",
     );
-  if (config) p.config.modules = { session: config };
-  else delete p.config.modules;
+  if (config) p.config.modules = { ...p.config.modules, session: config };
+  else if (p.config.modules) {
+    delete p.config.modules.session;
+    if (!p.config.modules.i18n) delete p.config.modules;
+  }
   const source = coreOutputs(p.config).find((o) => o.path === bridge)!;
   return execute(p, f, [source, ...outputs], { retireSession });
 }
 
-register("module:list", "Listar módulos locais", [], (p) => [describe(p)]);
+register("module:list", "Listar módulos locais", [], (p) => [describe(p), languageInfo(p)]);
 register("module:info", "Inspecionar módulo", [moduleName], (p, f) => {
+  if (f.name === "i18n") return languageInfo(p);
   z.literal("session").parse(f.name);
   return describe(p);
 });
@@ -145,10 +121,15 @@ for (const op of ["add", "configure", "remove"] as const)
     ],
     [
       moduleName,
+      ["--locale <code>", "idioma padrão"],
+      ["--languages <list>", "idiomas adicionais"],
+      ["--detect <bool>", "detecção"],
+      ["--persist <bool>", "persistência"],
       ...(op === "remove" ? [] : settings),
       ...(op === "configure" ? [["--edit <file>", "types | adapter | roles | public | hook"]] : []),
     ],
     (p, f) => {
+      if (f.name === "i18n") return languageModule(p, f, op);
       z.literal("session").parse(f.name);
       return changeModule(p, f, op);
     },

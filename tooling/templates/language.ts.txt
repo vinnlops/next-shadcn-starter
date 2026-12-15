@@ -1,0 +1,31 @@
+import {settings,messages,type Variables} from "./catalog.generated";
+import {publicEnv} from "@/core/config/public-env";
+export type Language=typeof settings.languages[number]["code"];
+export type Key=keyof Variables;
+type Values=Record<string,string|number>;
+export function detect(preferences:readonly string[]){
+ for(const tag of preferences){
+ const code=tag.toLowerCase();
+ const match=settings.languages.find(l=>l.code.toLowerCase()===code)??settings.languages.find(l=>l.code.toLowerCase().split("-")[0]===code.split("-")[0]);
+ if(match)return match.code;
+ }
+ return settings.defaultLanguage;
+}
+export function resolve(saved:string|undefined,detected:Language){
+ return settings.languages.find(l=>l.code===saved)?.code??(settings.detect&&publicEnv.autoDetectLocale?detected:settings.defaultLanguage);
+}
+export function translator(language:Language,detectedLanguage:Language){
+ const {defaultLanguage,languages}=settings;
+ const local:Record<string,string>=messages[language];
+ const fallback:Record<string,string>=messages[defaultLanguage];
+ const hasTranslation=(key:string)=>Object.hasOwn(local,key);
+ function t<K extends Key>(key:K,...args:Variables[K] extends never?[]:[Record<Variables[K],string|number>]){
+ const values:Values=args[0]??{};
+ const text=hasTranslation(key)?local[key]:fallback[key]??key;
+ return text.replace(/\{(\w+)\}/g,(raw,name)=>Object.hasOwn(values,name)?String(values[name]):raw);
+ }
+ function getTranslations(namespace?:string){
+ return Object.fromEntries(Object.entries({...fallback,...local}).filter(([k])=>!namespace||k.startsWith(namespace+".")));
+ }
+ return {t,getTranslation:t,hasTranslation,getTranslations,language,detectedLanguage,languages,defaultLanguage,direction:languages.find(l=>l.code===language)?.direction??"ltr",timezone:publicEnv.defaultTimezone};
+}

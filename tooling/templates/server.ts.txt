@@ -1,0 +1,12 @@
+import "server-only";
+import {cookies,headers} from "next/headers";
+import {detect,resolve,translator} from "./language";
+export async function getLanguage(){
+ const [jar,meta]=await Promise.all([cookies(),headers()]);
+ const codes=(meta.get("accept-language")??"").split(",").map(v=>{
+ const [code,q]=v.trim().split(/;\s*q=/);
+ return {code,weight:Number(q??1)};
+ }).filter(v=>v.weight>0).sort((a,b)=>b.weight-a.weight).map(v=>v.code);
+ const detected=detect(codes);
+ return translator(resolve(jar.get("starter_locale")?.value,detected),detected);
+}

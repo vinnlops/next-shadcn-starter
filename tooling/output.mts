@@ -32,6 +32,12 @@ export function report(name: string, project: Project, result: unknown) {
     table([
       ["Módulo", "Estado", "Origem", "Cliente"],
       [
+        "i18n",
+        project.config.modules?.i18n ? "Instalado" : "Não instalado",
+        project.config.modules?.i18n?.defaultLanguage ?? "—",
+        project.config.modules?.i18n ? "Sim" : "Não",
+      ],
+      [
         "session",
         project.config.modules?.session ? "Instalado" : "Não instalado",
         project.config.modules?.session?.adapter ?? "—",
