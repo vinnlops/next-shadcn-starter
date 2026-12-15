@@ -23,6 +23,7 @@ export async function menu(commands: readonly Command[]) {
     "Gerar recursos": ["gen"],
     "Features e Screens": ["feature", "screen", "resource"],
     Rotas: ["route"],
+    Módulos: ["module"],
     Infraestrutura: ["core", "style", "query"],
     Arquitetura: ["arch"],
     Projeto: ["project"],
@@ -39,6 +40,7 @@ export async function menu(commands: readonly Command[]) {
 }
 
 export function required(cmd: string): Array<keyof Flags> {
+  if (cmd.startsWith("module:") && cmd !== "module:list") return ["name"];
   if (cmd === "project:reset") return ["mode"];
   if (cmd === "resource:remove") return ["source"];
   if (cmd === "feature:remove" || cmd === "gen:feature" || cmd === "feature:info" || cmd === "screen:list")
@@ -72,6 +74,14 @@ const newSlug = (message: string) =>
 
 export async function complete(cmd: string, project: Project, f: Flags) {
   const { config, root } = project;
+  if (cmd.startsWith("module:")) {
+    f.name ??= await choose("Módulo", ["session"]);
+    if (!f.edit && (cmd === "module:add" || cmd === "module:configure")) {
+      const { configurePrompt } = await import("./module-prompts.mts");
+      await configurePrompt(config.modules?.session, f, cmd === "module:add");
+    }
+    return;
+  }
   if (cmd === "project:reset") {
     f.mode ??= await choose("Redefinir", ["examples", "minimal"]);
     return;

@@ -28,6 +28,18 @@ function table(rows: string[][]) {
 
 export function report(name: string, project: Project, result: unknown) {
   console.log(chalk.bold.cyan("\nStarter") + "  " + chalk.dim(name) + "\n");
+  if (name === "module:list") {
+    table([
+      ["Módulo", "Estado", "Origem", "Cliente"],
+      [
+        "session",
+        project.config.modules?.session ? "Instalado" : "Não instalado",
+        project.config.modules?.session?.adapter ?? "—",
+        project.config.modules?.session?.client ? "Sim" : "Não",
+      ],
+    ]);
+    return;
+  }
   if (Array.isArray(result)) {
     if (!result.length) console.log(chalk.dim("Nenhum registro."));
     for (const item of result)
@@ -48,6 +60,8 @@ export function report(name: string, project: Project, result: unknown) {
         typeof route.access === "object" ? route.access.roles.join(", ") : (route.access ?? "public"),
         route.environment ?? "all",
       ]);
+    if (project.config.modules?.session?.client)
+      rows.push(["/api/session", "GET", "—", "Session", "Público", "all"]);
     for (const file of data.files as string[]) {
       if (project.manifest.files[file]?.ownership === "managed") continue;
       rows.push([

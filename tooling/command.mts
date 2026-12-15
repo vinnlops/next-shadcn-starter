@@ -16,6 +16,13 @@ program
   .option("--non-interactive", "desabilitar prompts");
 type Flags = Partial<
   Record<
+    | "adapter"
+    | "endpoint"
+    | "cookie"
+    | "staleTime"
+    | "focus"
+    | "browser"
+    | "edit"
     | "mode"
     | "access"
     | "roles"
@@ -70,8 +77,11 @@ function register(
     const interactive =
       safePrompt(original) &&
       (required(name).some((field) => original[field] === undefined) ||
+        (name === "module:configure" && Object.keys(current.opts()).length === 1) ||
         (name === "route:configure" && Object.keys(current.opts()).length === 1) ||
-        (["project:reset", "project:clean", "feature:remove", "resource:remove"].includes(name) &&
+        (["module:remove", "project:reset", "project:clean", "feature:remove", "resource:remove"].includes(
+          name,
+        ) &&
           !original.confirmRemove &&
           !original.dryRun &&
           !original.diff) ||
