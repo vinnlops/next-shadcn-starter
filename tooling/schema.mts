@@ -81,11 +81,45 @@ export const appearance = z
     (v) => Object.hasOwn(v.palettes, "default") && Object.hasOwn(v.palettes, v.defaultTheme),
     "Paleta padrão ausente",
   );
+export const localeCode = z
+  .string()
+  .regex(/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/)
+  .refine((code) => {
+    try {
+      return Intl.getCanonicalLocales(code)[0] === code;
+    } catch {
+      return false;
+    }
+  }, "Use uma localidade válida, como pt-BR");
+export const languageSettings = z
+  .strictObject({
+    defaultLanguage: localeCode,
+    detect: z.boolean(),
+    persist: z.boolean(),
+    languages: z
+      .array(
+        z.strictObject({
+          code: localeCode,
+          label: z.string().trim().min(1),
+          direction: z.enum(["ltr", "rtl"]),
+        }),
+      )
+      .min(1),
+  })
+  .refine(
+    (s) =>
+      s.languages.some((l) => l.code === s.defaultLanguage) &&
+      new Set(s.languages.map((l) => l.code)).size === s.languages.length,
+    "Idioma padrão ausente ou duplicado",
+  );
+export type LanguageSettings = z.infer<typeof languageSettings>;
 export const configSchema = z.strictObject({
   version: z.literal(1),
   appearance: appearance.optional(),
   project: z.strictObject({ name: slug }),
-  modules: z.strictObject({ session: sessionSettings.optional() }).optional(),
+  modules: z
+    .strictObject({ i18n: languageSettings.optional(), session: sessionSettings.optional() })
+    .optional(),
   generators: z.strictObject({ clientScreens: z.boolean() }),
   routes: z.array(route),
   providers: z

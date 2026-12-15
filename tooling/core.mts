@@ -76,6 +76,12 @@ export function coreOutputs(config: Config) {
   }
   const outputs = [
     output(
+      "src/core/format/locale.generated.ts",
+      config.modules?.i18n
+        ? '"use client";export {useLocale,LocaleSync} from "../i18n";'
+        : '"use client";import {publicEnv} from "@/core/config/public-env";export function useLocale(){return publicEnv.defaultLanguage} export function LocaleSync(){return null;}',
+    ),
+    output(
       "src/core/auth/source.generated.ts",
       config.modules?.session
         ? 'import "server-only"; export {resolveSession,getRoles} from "../session/adapter";'

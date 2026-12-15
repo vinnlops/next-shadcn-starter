@@ -77,6 +77,13 @@
       "hash": "002e9207cbf458d5850c332cce263a3b01c12164322f02fc8f249042923bf1ee",
       "resources": []
     },
+    "src/core/format/locale.generated.ts": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "8d26320f554d5a23bdf23964300e2d5f125d42ec3d4200a391098cd33535d932",
+      "resources": []
+    },
     "src/core/query/query-settings.generated.ts": {
       "ownership": "managed",
       "generator": "core",
