@@ -18,6 +18,27 @@ O servidor de desenvolvimento abre em [localhost:3000](http://localhost:3000).
 
 As rotas ficam em `src/app`. Mantenha layouts e páginas no servidor por padrão. Use Client Components quando houver interação, contexto React ou APIs do navegador.
 
+## Comece pela página inicial
+
+As três rotas abaixo já estão registradas. Edite os arquivos das features e deixe os adaptadores marcados com `@generated` em `src/app` sob gestão do Toolkit.
+
+| URL | Arquivo de edição livre |
+| --- | --- |
+| `/` | [HomeScreen](src/features/home/screens/home.screen.tsx) |
+| `/exemplos` | [ExamplesScreen](src/features/examples/screens/examples.screen.tsx) e [metadados](src/features/examples/metadata/examples.metadata.ts) |
+| `/api/health` | [Handler GET](src/features/health/server/health.handler.ts) |
+
+1. Personalize o título em `.env.local` com `NEXT_PUBLIC_APP_NAME="Meu projeto"`. Reinicie o servidor após alterar o ambiente.
+2. Substitua as instruções de boas-vindas em `HomeScreen` pela sua interface. O título e a descrição ficam em [HomeHero](src/features/home/components/HomeHero/index.tsx).
+3. Use um segundo terminal na raiz do projeto para simular uma nova página. Retire `--dry-run` para criá-la.
+
+```sh
+npm run gen:page -- --feature about --screen about --route /sobre --dry-run
+npm run route:list
+```
+
+A rota `/exemplos` é opcional. Antes de retirá-la, remova o link na Home e revise `npm run route:remove -- --route /exemplos --diff`. Para aplicar, troque `--diff` por `--confirm-remove`. Os arquivos da feature ficam preservados. O exemplo de TanStack Query usa `/api/health`.
+
 ## Organização
 
 - `src/app` define as rotas, os layouts, os metadados e os Route Handlers. A página de exemplos fica em `/exemplos`.
@@ -53,3 +74,28 @@ A navegação usa `next/link` e a variante oficial de `PageTransition` para App 
 - [TanStack Query no App Router](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr)
 - [Zustand no Next.js](https://zustand.docs.pmnd.rs/learn/guides/nextjs)
 - [Animate UI para Next.js](https://animate-ui.com/docs/primitives/animate-ui/page-transition)
+
+## Automação do starter
+
+Use Node 24 e npm. A CLI é opcional. Para começar, simule uma página e confira o plano. Remova `--dry-run` para gerar. Edite a Screen em `src/features` e mantenha os adaptadores gerenciados intactos.
+
+```sh
+npm run cli -- --help
+npm run gen:page -- --feature products --screen list --route /products --dry-run
+npm run arch:check
+npm run project:validate
+```
+
+Consulte o [guia do toolkit](tooling/README.md) para gerar recursos, liberar uma rota com `route:eject`, registrar providers e investigar divergências.
+
+## Notificações
+
+O provider client `toast` já está registrado em `starter.config.json`. Teste em `/exemplos` com **Testar toast**. Use o gerenciador em eventos de Client Components, por exemplo após salvar um formulário.
+
+```tsx
+import { toast } from "@/shared/shadcn/components/ui/toast";
+
+toast.add({ type: "success", title: "Alterações salvas" });
+```
+
+Os ícones disponíveis são `success`, `info`, `warning`, `error` e `loading`. Para acrescentar detalhes, informe `description`. Não monte outro Toaster na página.
