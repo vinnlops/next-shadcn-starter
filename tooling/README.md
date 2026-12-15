@@ -107,3 +107,54 @@ Execute `npm run cli` em um terminal para navegar por categoria. Use as setas e 
 - `npm run --silent cli -- route:list --json --non-interactive` retorna dados para scripts.
 
 No assistente, revise o plano antes de aplicar. Voltar reinicia as perguntas mantendo os argumentos da linha de comando. Exclusões exigem confirmação adicional. Em comandos diretos, use --confirm-remove para autorizar exclusões após revisar o diff. Configurações avançadas pedem JSON. Em CI e fora de um terminal interativo, informe os parâmetros obrigatórios.
+
+## Manutenção
+
+Execute o comando sem parâmetros em um terminal para escolher as opções. Para scripts, comece simulando.
+
+```sh
+npm run project:reset -- --mode examples --dry-run
+npm run project:reset -- --mode minimal --diff
+npm run feature:remove -- --feature products --dry-run
+npm run resource:remove -- --source src/features/products/screens/list.screen.tsx --diff
+npm run project:clean -- --mode next --dry-run
+```
+
+Para aplicar em modo direto, substitua `--diff` ou `--dry-run` por `--confirm-remove`. A opção `--yes` sozinha não autoriza exclusões. Revise o Git antes de confirmar.
+
+| Comando | Escopo |
+| --- | --- |
+| `project:reset` | `examples` remove a demonstração de /exemplos e o link original. `minimal` também simplifica a home e remove o HomeHero original. Mantém a API de saúde, infraestrutura, configurações locais e demais features. |
+| `feature:remove` | Remove os arquivos gerados intactos da feature e as rotas gerenciadas que usam suas telas e handlers. Arquivos manuais ou personalizados bloqueiam a operação. |
+| `resource:remove` | Recebe o caminho relativo exato do arquivo gerado. Se estiver em uso por uma rota, remova ou reconfigure a rota primeiro. |
+| `project:clean` | `all` limpa .next e tsconfig.tsbuildinfo. Use `next` ou `typescript` para selecionar um deles. |
+
+Pare o servidor e builds antes de limpar. Para incluir node_modules em scripts, informe `--dependencies --confirm-dependencies --confirm-remove` e depois rode `npm ci`. A limpeza é direta e não tem recuperação automática. O lockfile é preservado.
+
+O reset compara a demonstração com as assinaturas distribuídas em `tooling/demo.json`. Exemplos modificados bloqueiam a operação. Uma home personalizada é preservada. Revise nela os links após remover exemplos. Arquivos desconhecidos não são apagados. As verificações de referências usam a configuração e imports resolvidos pelo TypeScript em src. Links de navegação, caminhos calculados em runtime e consumidores externos exigem revisão manual. Execute `npm run project:validate` após remover código.
+
+## Acesso e ambiente
+
+Disponíveis em `gen:page`, `gen:route`, `gen:api` e `route:configure`. O padrão é público em todos os ambientes.
+
+```sh
+npm run gen:page -- --feature account --screen login --route /login --access guest
+npm run gen:page -- --feature account --screen profile --route /perfil --access authenticated
+npm run gen:api -- --feature reports --screen list --route /api/reports --roles admin,manager
+npm run route:configure -- --route /exemplos --environment development
+npm run route:list
+npm run project:doctor
+```
+
+- `--access public` libera a rota e substitui eventuais cargos. `guest` exige ausência de sessão. `authenticated` exige usuário identificado.
+- `--roles admin,manager` aceita pelo menos um dos cargos, com correspondência exata. Use sem `--access`.
+- `--environment development` permite apenas desenvolvimento. `production` permite apenas produção. `all` remove a restrição. O ambiente usa NODE_ENV do Next.js. Uma rota indisponível responde 404 antes da consulta de sessão. O código pode continuar no build. A navegação personalizada deve seguir a mesma condição.
+- A configuração aceita, por exemplo, `"access": { "roles": ["admin"] }, "environment": "production"` na rota. Ao editar starter.config.json à mão, revise `npm run route:sync -- --diff` e execute `npm run route:sync`.
+
+### Conectar a autenticação
+
+Implemente `getSession` em `src/core/auth/session.ts` no servidor. Consulte uma sessão validada pelo backend. Retorne `{ id: "42", roles: ["editor"] }` para um usuário autenticado ou `null` para um visitante confirmado. Em falhas de validação ou indisponibilidade, lance um erro. Evite confiar em cargos enviados diretamente pelo navegador.
+
+O adaptador inicial lança um erro nas rotas com sessão até ser configurado. As rotas públicas continuam funcionando. Ajuste `destinations` no mesmo arquivo. Crie a página de login antes de usar o destino padrão /login. Usuários logados em páginas de visitante vão para /. Falta de cargo resulta em página não encontrada por padrão. Configure `denied` para uma página pública de acesso negado, se desejado. Evite ciclos entre os destinos.
+
+APIs GET protegidas respondem 401 sem sessão e 403 quando o acesso é negado. A proteção gerada cobre a Screen e o GET da rota gerenciada. Mantenha metadados, layouts e fallbacks sem dados privados. Valide autorização novamente em Server Actions, acesso aos dados, handlers manuais e backend, inclusive para o recurso específico. Para reutilizar a regra no servidor, chame `await authorize({ roles: ["admin"] }, getSession)` de `src/core/auth/policy.ts` e confira o retorno 200 antes da operação. O diagnóstico local não valida o provedor de autenticação.

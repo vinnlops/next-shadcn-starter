@@ -18,6 +18,12 @@ O servidor de desenvolvimento abre em [localhost:3000](http://localhost:3000).
 
 As rotas ficam em `src/app`. Mantenha layouts e páginas no servidor por padrão. Use Client Components quando houver interação, contexto React ou APIs do navegador.
 
+## Iniciar um projeto
+
+Use `npm run cli` para escolher uma operação. Para começar com uma home mínima, revise `npm run project:reset -- --mode minimal --dry-run` e execute `npm run project:reset` escolhendo `minimal`. Faça isso antes de personalizar a demonstração.
+
+O [guia de manutenção e acesso](tooling/README.md#manutenção) explica como remover recursos, limpar caches e configurar o acesso por sessão, cargo ou ambiente. Rotas públicas dispensam autenticação. Antes de restringir uma rota por usuário, integre [getSession](src/core/auth/session.ts) ao backend.
+
 ## Comece pela página inicial
 
 As três rotas abaixo já estão registradas. Edite os arquivos das features e deixe os adaptadores marcados com `@generated` em `src/app` sob gestão do Toolkit.
@@ -25,7 +31,7 @@ As três rotas abaixo já estão registradas. Edite os arquivos das features e d
 | URL | Arquivo de edição livre |
 | --- | --- |
 | `/` | [HomeScreen](src/features/home/screens/home.screen.tsx) |
-| `/exemplos` | [ExamplesScreen](src/features/examples/screens/examples.screen.tsx) e [metadados](src/features/examples/metadata/examples.metadata.ts) |
+| `/exemplos` (somente em desenvolvimento) | [ExamplesScreen](src/features/examples/screens/examples.screen.tsx) e [metadados](src/features/examples/metadata/examples.metadata.ts) |
 | `/api/health` | [Handler GET](src/features/health/server/health.handler.ts) |
 
 1. Personalize o título em `.env.local` com `NEXT_PUBLIC_APP_NAME="Meu projeto"`. Reinicie o servidor após alterar o ambiente.
