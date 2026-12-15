@@ -2,7 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/shared/shadcn/components/ui/button";
-import { Row } from "@/shared/components/Layout";
+import { Stack } from "@/shared/components/Layout";
+import { Typography } from "@/shared/components/ui/Typography";
 
 async function fetchHealth(signal: AbortSignal) {
   const response = await fetch("/api/health", { signal });
@@ -24,11 +25,13 @@ export function HealthCheck() {
   };
 
   return (
-    <Row>
-      <span role="status">{isFetching ? "Consultando…" : labels[status]}</span>
+    <Stack className="items-start gap-3">
+      <Typography variant="muted" role="status">
+        {isFetching ? "Consultando…" : labels[status]}
+      </Typography>
       <Button variant="outline" disabled={isFetching} onClick={() => void refetch()}>
         Consultar novamente
       </Button>
-    </Row>
+    </Stack>
   );
 }

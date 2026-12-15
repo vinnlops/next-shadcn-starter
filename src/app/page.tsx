@@ -1,9 +1,5 @@
-import { HomeHero } from "@/features/home/components/HomeHero";
-
-export default function HomePage() {
-  return (
-    <main>
-      <HomeHero />
-    </main>
-  );
+/** @generated Managed by Starter Toolkit. Do not edit manually. */
+import Screen from "@/features/home/screens/home.screen";
+export default function Page() {
+  return <Screen />;
 }

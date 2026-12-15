@@ -6,7 +6,28 @@
   "generators": {
     "clientScreens": false
   },
-  "routes": [],
+  "routes": [
+    {
+      "path": "/",
+      "screen": "src/features/home/screens/home.screen.tsx",
+      "params": {},
+      "files": {}
+    },
+    {
+      "path": "/exemplos",
+      "screen": "src/features/examples/screens/examples.screen.tsx",
+      "params": {},
+      "files": {
+        "metadata": "src/features/examples/metadata/examples.metadata.ts"
+      }
+    },
+    {
+      "path": "/api/health",
+      "handler": "src/features/health/server/health.handler.ts",
+      "params": {},
+      "files": {}
+    }
+  ],
   "providers": [],
   "styles": [],
   "query": {

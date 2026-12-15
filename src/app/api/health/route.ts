@@ -1,5 +1,2 @@
-export function GET() {
-  return Response.json({ status: "ok" }, {
-    headers: { "Cache-Control": "no-store" },
-  });
-}
+/** @generated Managed by Starter Toolkit. Do not edit manually. */
+export { GET } from "@/features/health/server/health.handler";

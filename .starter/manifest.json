@@ -29,6 +29,33 @@
       "hash": "ad3dfc37d52263298097984e724ca0c19b5543a6c89110efdd6c23fe585709f8",
       "resources": []
     },
+    "src/app/api/health/route.ts": {
+      "ownership": "managed",
+      "generator": "routes",
+      "templateVersion": 1,
+      "hash": "b3180279ffeaa5a37da6fd0f17dd3ada0bae05ff862423c2956f9a0283635004",
+      "resources": [
+        "/api/health"
+      ]
+    },
+    "src/app/exemplos/page.tsx": {
+      "ownership": "managed",
+      "generator": "routes",
+      "templateVersion": 1,
+      "hash": "8da152c71b34f39695ae5dab7011316deffec04800dabcd0717f55c0c9682a66",
+      "resources": [
+        "/exemplos"
+      ]
+    },
+    "src/app/page.tsx": {
+      "ownership": "managed",
+      "generator": "routes",
+      "templateVersion": 1,
+      "hash": "c35e9bcdbee488c177a99e66bf4caa80aca23c81892af02892c3511ef119e475",
+      "resources": [
+        "/"
+      ]
+    },
     "src/core/config/public-env.generated.ts": {
       "ownership": "managed",
       "generator": "core",
@@ -49,6 +76,42 @@
       "templateVersion": 1,
       "hash": "956bfbad411266dae5789dce9bd66403c71a0fa072dbd628108533a221656cc3",
       "resources": []
+    },
+    "src/features/examples/metadata/examples.metadata.ts": {
+      "ownership": "scaffolded",
+      "generator": "metadata",
+      "templateVersion": 1,
+      "hash": "f72c722d096f4b1a9288fc50c1cbde8fac50962299f17d1965865d94d76b637e",
+      "resources": [
+        "examples"
+      ]
+    },
+    "src/features/examples/screens/examples.screen.tsx": {
+      "ownership": "scaffolded",
+      "generator": "screen",
+      "templateVersion": 1,
+      "hash": "5e376392832bbd19ed33d97f09708d3a8fdafa801ea5e0649df3a361d532e351",
+      "resources": [
+        "examples"
+      ]
+    },
+    "src/features/health/server/health.handler.ts": {
+      "ownership": "scaffolded",
+      "generator": "api",
+      "templateVersion": 1,
+      "hash": "a748db71cb16ffa1d6f4e80dc6ab84ff6ced275817e768ad9a0837c8662b169c",
+      "resources": [
+        "health"
+      ]
+    },
+    "src/features/home/screens/home.screen.tsx": {
+      "ownership": "scaffolded",
+      "generator": "screen",
+      "templateVersion": 1,
+      "hash": "c943392406c295f0a747fc616aedfc04e119258b7b3a4ddd8048fc4c7be1c135",
+      "resources": [
+        "home"
+      ]
     }
   }
 }
