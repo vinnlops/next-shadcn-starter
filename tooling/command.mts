@@ -23,6 +23,9 @@ type Flags = Partial<
     | "focus"
     | "browser"
     | "edit"
+    | "theme"
+    | "action"
+    | "label"
     | "mode"
     | "access"
     | "roles"
@@ -50,6 +53,7 @@ type Flags = Partial<
     Record<
       | "confirmDependencies"
       | "dependencies"
+      | "default"
       | "interactive"
       | "client"
       | "server"
@@ -77,7 +81,11 @@ function register(
     const original = current.optsWithGlobals<Flags>();
     const interactive =
       safePrompt(original) &&
-      (required(name).some((field) => original[field] === undefined) ||
+      ((/^(theme|token|language|translation):/.test(name) &&
+        !name.endsWith(":list") &&
+        !name.endsWith(":check") &&
+        !Object.keys(current.opts()).length) ||
+        required(name).some((field) => original[field] === undefined) ||
         (name === "module:configure" && Object.keys(current.opts()).length === 1) ||
         (name === "route:configure" && Object.keys(current.opts()).length === 1) ||
         (["module:remove", "project:reset", "project:clean", "feature:remove", "resource:remove"].includes(

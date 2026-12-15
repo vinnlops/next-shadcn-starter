@@ -91,6 +91,20 @@
       "hash": "44d9e34404d994a7b44de58519c28b40ffe43f5ff35228aac5e136b3b9cc077f",
       "resources": []
     },
+    "src/core/themes/palettes.generated.css": {
+      "ownership": "managed",
+      "generator": "themes",
+      "templateVersion": 1,
+      "hash": "2867dd4d3371e0ac986c1be4d75b26691ea744ccf1da51ed378363d0fdfd40e1",
+      "resources": []
+    },
+    "src/core/themes/settings.generated.ts": {
+      "ownership": "managed",
+      "generator": "themes",
+      "templateVersion": 1,
+      "hash": "5fe1c5b51ab7f7e30bf764a5465215e57cfa2b133b457bb68e0c5c5149c4cb0b",
+      "resources": []
+    },
     "src/features/examples/metadata/examples.metadata.ts": {
       "ownership": "scaffolded",
       "generator": "metadata",

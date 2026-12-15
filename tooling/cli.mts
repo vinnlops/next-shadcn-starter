@@ -6,6 +6,7 @@ import "./core-commands.mts";
 import "./checks.mts";
 import "./maintenance.mts";
 import "./modules.mts";
+import "./theme-commands.mts";
 import { z } from "zod";
 import { CommanderError } from "commander";
 const json = process.argv.includes("--json");

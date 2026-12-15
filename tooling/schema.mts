@@ -65,8 +65,25 @@ export const sessionSettings = z
     "O endpoint não pode apontar para a própria API de sessão.",
   );
 export type SessionSettings = z.infer<typeof sessionSettings>;
+export const tokenValue = z
+  .string()
+  .regex(
+    /^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|oklch\((?:0(?:\.\d+)?|1) (?:0(?:\.\d+)?|1) \d+(?:\.\d+)?(?: \/ \d+%)?\)|(?:0|\d+(?:\.\d+)?(?:rem|px|em|%))|transparent)$/,
+  );
+const palette = z.strictObject({
+  label: z.string().trim().min(1),
+  light: z.record(slug, tokenValue),
+  dark: z.record(slug, tokenValue),
+});
+export const appearance = z
+  .strictObject({ defaultTheme: slug, palettes: z.record(slug, palette) })
+  .refine(
+    (v) => Object.hasOwn(v.palettes, "default") && Object.hasOwn(v.palettes, v.defaultTheme),
+    "Paleta padrão ausente",
+  );
 export const configSchema = z.strictObject({
   version: z.literal(1),
+  appearance: appearance.optional(),
   project: z.strictObject({ name: slug }),
   modules: z.strictObject({ session: sessionSettings.optional() }).optional(),
   generators: z.strictObject({ clientScreens: z.boolean() }),

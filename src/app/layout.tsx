@@ -9,6 +9,7 @@ import { PageTransition } from "@/shared/shadcn/components/animate-ui/components
 import { RegisteredServerProviders } from "./_composition/server-providers.generated";
 import { RegisteredClientProviders } from "./_composition/client-providers.generated";
 import "./globals.css";
+import "@/core/themes/palettes.generated.css";
 import "./_composition/styles.generated";
 
 export const metadata: Metadata = {

@@ -23,6 +23,7 @@ export async function menu(commands: readonly Command[]) {
     "Gerar recursos": ["gen"],
     "Features e Screens": ["feature", "screen", "resource"],
     Rotas: ["route"],
+    "Temas e tokens": ["theme", "token"],
     Módulos: ["module"],
     Infraestrutura: ["core", "style", "query"],
     Arquitetura: ["arch"],
@@ -74,6 +75,10 @@ const newSlug = (message: string) =>
 
 export async function complete(cmd: string, project: Project, f: Flags) {
   const { config, root } = project;
+  if (/^(theme|token):/.test(cmd)) {
+    const { themePrompt } = await import("./theme-commands.mts");
+    return themePrompt(cmd, project, f);
+  }
   if (cmd.startsWith("module:")) {
     f.name ??= await choose("Módulo", ["session"]);
     if (!f.edit && (cmd === "module:add" || cmd === "module:configure")) {
