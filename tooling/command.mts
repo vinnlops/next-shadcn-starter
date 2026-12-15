@@ -3,7 +3,8 @@ import type { Output } from "./schema.mts";
 import { Command } from "commander";
 import { resolve } from "node:path";
 import { apply, openProject, patches, plan } from "./files.mts";
-import { ask } from "./generators.mts";
+import { report } from "./output.mts";
+import { complete, required, review, Back } from "./prompts.mts";
 const program = new Command().name("starter").description("Automação do Next.js Starter");
 program
   .option("--dry-run", "planejar sem escrever")
@@ -35,6 +36,7 @@ type Flags = Partial<
 > &
   Partial<
     Record<
+      | "interactive"
       | "client"
       | "server"
       | "metadata"
@@ -58,21 +60,44 @@ function register(
   const command = program.command(name).description(description);
   for (const [flag, help] of options) command.option(flag, help);
   command.action(async (_options, current: Command) => {
-    const flags = current.optsWithGlobals<Flags>();
-    const project = await openProject(resolve("."));
-    const result = await run(project, flags);
-    if (result !== undefined) console.log(JSON.stringify(result, null, flags.json ? 0 : 2));
+    const original = current.optsWithGlobals<Flags>();
+    const interactive =
+      safePrompt(original) &&
+      (required(name).some((field) => original[field] === undefined) ||
+        (name === "route:configure" && Object.keys(current.opts()).length === 1) ||
+        name === "core:sync" ||
+        name === "route:sync");
+    while (true) {
+      const flags = { ...original, interactive };
+      const project = await openProject(resolve("."));
+      try {
+        if (interactive) await complete(name, project, flags);
+        const result = await run(project, flags);
+        if (result === undefined) return;
+        if (flags.json || name === "project:export" || name === "arch:graph")
+          console.log(JSON.stringify(result, null, flags.json ? 0 : 2));
+        else report(name, project, result);
+        return;
+      } catch (error) {
+        if (!(error instanceof Back)) throw error;
+      }
+    }
   });
 }
 const feature = ["--feature <name>", "feature em src/features"];
 const name = ["--name <name>", "nome em kebab-case"];
 const safePrompt = (flags: Flags) =>
-  process.stdin.isTTY && process.stdout.isTTY && !flags.nonInteractive && !flags.yes && !flags.json;
+  !!process.stdin.isTTY &&
+  !process.env.CI &&
+  process.stdout.isTTY &&
+  !flags.nonInteractive &&
+  !flags.yes &&
+  !flags.json;
 async function input(
   flags: Flags,
   field: "feature" | "name" | "screen" | "route" | "source" | "to",
 ): Promise<string> {
-  const value = flags[field] ?? (safePrompt(flags) ? await ask("input", field, field) : undefined);
+  const value = flags[field];
   if (!value) throw new Error("Argumento obrigatório: --" + field);
   return value;
 }
@@ -88,7 +113,8 @@ async function execute(project: Project, flags: Flags, outputs: Output[], settin
   const changes = await plan(project, outputs, settings);
   const removed = changes.filter((change) => change.content === null);
   if (!flags.dryRun && !flags.diff) {
-    if (removed.length && !flags.confirmRemove)
+    if (flags.interactive && changes.length) await review(changes);
+    if (removed.length && !flags.confirmRemove && !flags.interactive)
       throw new Error(
         "Revise com --diff e autorize com --confirm-remove: " +
           removed.map((change) => change.path).join(", "),
@@ -105,4 +131,4 @@ async function execute(project: Project, flags: Flags, outputs: Output[], settin
     ...(flags.diff ? { patches: patches(changes) } : {}),
   };
 }
-export { program, register, input, parseJson, execute, feature, name, type Flags };
+export { safePrompt, program, register, input, parseJson, execute, feature, name, type Flags };

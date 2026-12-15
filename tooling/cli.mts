@@ -1,4 +1,6 @@
-import { program } from "./command.mts";
+import chalk from "chalk";
+import { menu, Cancelled } from "./prompts.mts";
+import { safePrompt, program } from "./command.mts";
 import "./generate-commands.mts";
 import "./core-commands.mts";
 import "./checks.mts";
@@ -7,8 +9,18 @@ import { CommanderError } from "commander";
 const json = process.argv.includes("--json");
 if (json) program.exitOverride().configureOutput({ writeErr: () => {} });
 try {
-  await program.parseAsync(process.argv);
+  const args = process.argv.slice(2);
+  if (!args.length && safePrompt({})) {
+    const selected = await menu(program.commands);
+    if (!selected) process.exit(0);
+    args.push(selected);
+  }
+  await program.parseAsync(args, { from: "user" });
 } catch (error) {
+  if (error instanceof Cancelled || (error instanceof Error && error.name === "ExitPromptError")) {
+    console.log(chalk.yellow("Operação cancelada."));
+    process.exit(0);
+  }
   const flags = program.opts();
   const message =
     error instanceof z.ZodError
@@ -26,7 +38,7 @@ try {
         ? [message, ...(error.stack?.split("\n").filter((line) => line.startsWith("    at ")) ?? [])].join(
             "\n",
           )
-        : message,
+        : chalk.red("× " + message),
   );
   process.exitCode = 1;
 }

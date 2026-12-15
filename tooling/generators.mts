@@ -127,15 +127,6 @@ const plop = async () => {
   api.setHelper("scaffold", scaffold);
   return api;
 };
-export async function ask(kind: string, field: string, message: string): Promise<string> {
-  const api = await plop();
-  api.setGenerator("input", {
-    description: kind,
-    prompts: [{ type: "input", name: field, message }],
-    actions: [],
-  });
-  return (await api.getGenerator("input").runPrompts())[field];
-}
 export async function generate(kind: string, { feature, name, client, route }: Resource): Promise<Output> {
   slug.parse(feature);
   slug.parse(name);

@@ -95,3 +95,15 @@ Use `--dry-run` para o plano ou `--diff` para patches sem gravação. `--json` e
 A CLI usa TypeScript executado diretamente pelo Node. `command.mts` centraliza o registro e a execução. Os comandos ficam em `generate-commands.mts`, `core-commands.mts` e `checks.mts`. Para adicionar um recurso simples, declare o destino e template em `generators.mts`, teste em diretório temporário e documente a chamada. O registro de `gen:*` é automático. Use `npm run cli -- gen:recurso` ou adicione um atalho npm se for frequente. Só `files.mts` deve aplicar alterações. Os tipos e schemas ficam em `schema.mts`. A saída esperada do projeto é composta em `sync.mts`.
 
 A CLI não administra autenticação, internacionalização, temas, fontes, HTTP, aliases ou integrações genéricas. Use os recursos nativos e mantenha essas decisões no código da aplicação.
+
+## Terminal interativo
+
+Execute `npm run cli` em um terminal para navegar por categoria. Use as setas e Enter para escolher, digite para filtrar listas longas e marque recursos com Espaço. Ctrl+C cancela antes da gravação.
+
+- `npm run gen:page` pergunta pela feature, Screen, rota, renderização e recursos opcionais.
+- `npm run gen:page -- --feature products` aproveita a feature informada.
+- `npm run gen:page -- --feature products --screen list --route /products --dry-run` mostra o plano diretamente.
+- `npm run route:list` mostra as rotas em tabela. `npm run project:doctor` resume dependências e integridade.
+- `npm run --silent cli -- route:list --json --non-interactive` retorna dados para scripts.
+
+No assistente, revise o plano antes de aplicar. Voltar reinicia as perguntas mantendo os argumentos da linha de comando. Exclusões exigem confirmação adicional. Em comandos diretos, use --confirm-remove para autorizar exclusões após revisar o diff. Configurações avançadas pedem JSON. Em CI e fora de um terminal interativo, informe os parâmetros obrigatórios.
