@@ -65,6 +65,7 @@ export type Change = {
   content: string | null;
 };
 export type Settings = {
+  retireSession?: Set<string>;
   edits?: Change[];
   reconcile?: Set<string>;
   repair?: boolean;
@@ -79,12 +80,22 @@ function isAdapter(path: string) {
 export async function plan(
   project: Project,
   outputs: Output[],
-  { reconcile, repair = false, eject, edits = [] }: Settings = {},
+  { reconcile, repair = false, eject, edits = [], retireSession }: Settings = {},
 ) {
   const { root, config, manifest, snapshots } = project;
   const files = { ...manifest.files };
   const changes: Change[] = [];
   const names = new Set<string>();
+  for (const path of retireSession ?? []) {
+    const entry = files[path];
+    if (entry?.generator !== "session" || entry.ownership === "manual")
+      throw Error("Arquivo sem vínculo com session: " + path);
+    const previous = await read(root, path);
+    if (previous === null || hash(previous) !== entry.hash)
+      throw Error("Arquivo ausente ou personalizado: " + path);
+    changes.push({ path, previous, content: null });
+    delete files[path];
+  }
   for (const change of edits) {
     const { path, content } = change;
     if (
@@ -124,6 +135,8 @@ export async function plan(
     names.add(path.toLowerCase());
     const previous = await read(root, path);
     const entry = files[path];
+    if (generator === "session" && previous !== null && entry?.generator !== "session")
+      throw Error("Arquivo reservado ao desenvolvedor: " + path);
     if (ownership === "scaffolded" && previous !== null && entry?.ownership === "scaffolded") continue;
     if (previous !== null && (!entry || entry.ownership !== ownership || ownership !== "managed")) {
       throw new Error("Arquivo reservado ao desenvolvedor: " + path);

@@ -1,3 +1,4 @@
+import { sessionOutputs } from "./session.mts";
 import { plan, type Project } from "./files.mts";
 import { coreOutputs } from "./core.mts";
 import { compositionOutputs } from "./composition.mts";
@@ -5,8 +6,16 @@ import { routeOutputs } from "./routes.mts";
 
 export const managed = new Set(["core", "routes", "composition"]);
 export async function allOutputs(project: Project) {
+  const files = sessionOutputs(project.config.modules?.session);
+  for (const [path, entry] of Object.entries(project.manifest.files)) {
+    if (entry.generator === "session" && !files.some((o) => o.path === path))
+      throw Error(
+        "Configuração incompatível com o módulo instalado. Restaure a configuração e use module:configure ou module:remove.",
+      );
+  }
   return [
     ...coreOutputs(project.config),
+    ...files,
     ...(await compositionOutputs(project)),
     ...(await routeOutputs(project)),
   ];

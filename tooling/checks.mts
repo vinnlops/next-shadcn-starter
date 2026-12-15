@@ -86,6 +86,12 @@ register("project:doctor", "Diagnosticar a instalação local", [], async (proje
     const { existsSync } = await import("node:fs");
     if (!existsSync(resolve(project.root, "node_modules", name, "package.json"))) missing.push(name);
   }
+  if (project.config.modules?.session) {
+    const { sessionOutputs } = await import("./session.mts");
+    for (const { path } of sessionOutputs(project.config.modules.session)) {
+      if (!project.manifest.files[path] || (await read(project.root, path)) === null) missing.push(path);
+    }
+  }
   const divergent = await integrity(project);
   if (missing.length || divergent.length) process.exitCode = 1;
   const restricted = project.config.routes.filter((r) => r.access && r.access !== "public");

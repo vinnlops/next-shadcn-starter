@@ -117,6 +117,10 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
 
   for (const route of project.config.routes) {
     const parsed = routePath(route.path);
+    if (project.config.modules?.session?.client && parsed.url === "/api/session")
+      throw Error("Rota reservada ao módulo session.");
+    if (project.config.modules?.session?.roles === false && typeof route.access === "object")
+      throw Error("Habilite cargos no módulo session para " + route.path);
     const { directory, params } = parsed;
     const collision = managed.find((other) => conflict(other, parsed));
     if (collision) throw new Error("Colisão entre rotas: " + collision.directory + " e " + route.path);
