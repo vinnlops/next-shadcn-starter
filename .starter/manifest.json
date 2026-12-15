@@ -12,7 +12,7 @@
       "ownership": "managed",
       "generator": "composition",
       "templateVersion": 1,
-      "hash": "cfdd58bae49e72de443ab4828d2f60760fdd8b0a1fae49d7fea417eb85e50034",
+      "hash": "b0df532ecc54549c7ebb0b3c45062e56f4e21166284386a1c9dcb4e812c3311a",
       "resources": []
     },
     "src/app/_composition/server-providers.generated.tsx": {

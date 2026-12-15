@@ -2,7 +2,8 @@ import Link from "next/link";
 import { AnimatedDialog } from "@/features/examples/components/AnimatedDialog";
 import { Counter } from "@/features/examples/components/Counter";
 import { HealthCheck } from "@/features/examples/components/HealthCheck";
-import { Center, Grid } from "@/shared/components/Layout";
+import { ToastExample } from "@/features/examples/components/ToastExample";
+import { Center, Grid, Row } from "@/shared/components/Layout";
 import { PageLayout } from "@/shared/components/PageLayout";
 import { PageHeader } from "@/shared/components/PageHeader";
 import { buttonVariants } from "@/shared/shadcn/components/ui/button-variants";
@@ -49,10 +50,13 @@ export default function ExamplesScreen() {
             <CardTitle role="heading" aria-level={2}>
               Animate UI
             </CardTitle>
-            <CardDescription>Abra um diálogo com transição.</CardDescription>
+            <CardDescription>Teste o diálogo e a notificação.</CardDescription>
           </CardHeader>
           <CardContent className="mt-auto">
-            <AnimatedDialog />
+            <Row>
+              <AnimatedDialog />
+              <ToastExample />
+            </Row>
           </CardContent>
         </Card>
       </Grid>

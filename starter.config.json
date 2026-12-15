@@ -28,7 +28,16 @@
       "files": {}
     }
   ],
-  "providers": [],
+  "providers": [
+    {
+      "id": "toast",
+      "source": "src/shared/providers/toast.tsx",
+      "boundary": "client",
+      "enabled": true,
+      "props": {},
+      "dependsOn": []
+    }
+  ],
   "styles": [],
   "query": {
     "staleTime": 300000,
