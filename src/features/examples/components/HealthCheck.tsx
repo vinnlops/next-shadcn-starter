@@ -1,12 +1,13 @@
 "use client";
 
+import { routes } from "@/core/routes";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/shared/shadcn/components/ui/button";
 import { Stack } from "@/shared/components/Layout";
 import { Typography } from "@/shared/components/ui/Typography";
 
 async function fetchHealth(signal: AbortSignal) {
-  const response = await fetch("/api/health", { signal });
+  const response = await fetch(routes.apiHealth(), { signal });
   if (!response.ok) throw new Error("Falha ao consultar o status.");
 
   return response.json() as Promise<{ status: "ok" }>;

@@ -1,3 +1,4 @@
+import { routes } from "@/core/routes";
 import Link from "next/link";
 import { ArrowRight, Terminal } from "lucide-react";
 import { HomeHero } from "@/features/home/components/HomeHero";
@@ -53,7 +54,7 @@ export default function HomeScreen() {
         </Card>
         {process.env.NODE_ENV === "development" && (
           <Center>
-            <Link className={buttonVariants({ size: "lg" })} href="/exemplos">
+            <Link className={buttonVariants({ size: "lg" })} href={routes.exemplos()}>
               Explorar componentes{" "}
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </Link>

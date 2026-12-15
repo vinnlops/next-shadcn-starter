@@ -68,6 +68,7 @@ export async function remove(project: Project, flags: Flags, kind: "feature" | "
       const original = hash(previous) === demo[home];
       const clean = await format(minimal, { filepath: home });
       const withoutLink = previous
+        .replace(/^import .*core\/routes.*$/m, "")
         .replace(/^import Link .*$/m, "")
         .replace("ArrowRight, Terminal", "Terminal")
         .replace("Center, Row", "Row")

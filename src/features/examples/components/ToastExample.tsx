@@ -1,18 +1,13 @@
 "use client";
-
+import { useToast } from "@/shared/hooks/use-toast";
 import { Button } from "@/shared/shadcn/components/ui/button";
-import { toast } from "@/shared/shadcn/components/ui/toast";
-
 export function ToastExample() {
+  const { success } = useToast();
   return (
     <Button
       variant="outline"
       onClick={() =>
-        toast.add({
-          type: "success",
-          title: "Notificação de teste",
-          description: "O toast está disponível em todas as páginas.",
-        })
+        success("Notificação de teste", { description: "O toast está disponível em todas as páginas." })
       }
     >
       Testar toast
