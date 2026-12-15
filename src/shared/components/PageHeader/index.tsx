@@ -1,3 +1,5 @@
+import { Row, Stack } from "@/shared/components/Layout";
+import { Typography } from "@/shared/components/ui/Typography";
 import type { ReactElement, ReactNode } from "react";
 
 type PageHeaderProps = {
@@ -7,43 +9,21 @@ type PageHeaderProps = {
   topElement?: ReactElement;
 };
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-  topElement,
-}: PageHeaderProps) {
+export function PageHeader({ title, description, actions, topElement }: PageHeaderProps) {
   return (
-    <header className="flex flex-col items-center gap-6 px-4 py-12 text-center md:py-20">
-      <div className="flex w-full flex-col items-center gap-5">
+    <header className="py-10 text-center md:py-14">
+      <Stack className="items-center gap-4">
         {topElement}
-
-        <h1
-          className="
-            max-w-3xl text-4xl font-semibold leading-[1.1]
-            tracking-tight text-foreground md:text-5xl
-          "
-        >
+        <Typography variant="h1" className="max-w-3xl text-balance md:text-5xl">
           {title}
-        </h1>
-
+        </Typography>
         {description && (
-          <p
-            className="
-              w-full max-w-lg text-pretty text-base
-              leading-relaxed text-muted-foreground
-            "
-          >
+          <Typography variant="p" className="max-w-lg text-pretty text-muted-foreground">
             {description}
-          </p>
+          </Typography>
         )}
-      </div>
-
-      {actions && (
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          {actions}
-        </div>
-      )}
+        {actions && <Row className="justify-center">{actions}</Row>}
+      </Stack>
     </header>
   );
 }
