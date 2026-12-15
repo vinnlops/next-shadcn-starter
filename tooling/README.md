@@ -2,6 +2,10 @@
 
 Use Node.js 24 e npm na raiz do projeto. Os comandos são opcionais. Uma feature ou uma página manual funciona sem registro. O Next.js carrega código de `src` e não importa a CLI, o manifesto ou os templates.
 
+## Hooks de aplicação
+
+Veja o [guia de hooks e CLI](hooks.md) para temas, tokens, toast, sessão, navegação, idiomas e formatação.
+
 ## Primeiro fluxo
 
 O starter já vem com `/`, `/exemplos` e `/api/health` gerenciadas. Comece editando `src/features/home/screens/home.screen.tsx`. Para ver os caminhos das três implementações, execute `npm run route:list`.
