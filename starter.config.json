@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": {
-    "name": "next-shadcn-starter"
+    "name": "next-shadcn-starter-docs"
   },
   "generators": {
     "clientScreens": false
