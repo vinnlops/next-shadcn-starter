@@ -56,6 +56,13 @@
         "/"
       ]
     },
+    "src/core/auth/source.generated.ts": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "ebe3c18b27d5af88e66d654e050ab37b97a22b24bff9f41aeb676d975f081e3a",
+      "resources": []
+    },
     "src/core/config/public-env.generated.ts": {
       "ownership": "managed",
       "generator": "core",

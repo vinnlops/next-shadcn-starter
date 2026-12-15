@@ -76,6 +76,12 @@ export function coreOutputs(config: Config) {
   }
   const outputs = [
     output(
+      "src/core/auth/source.generated.ts",
+      config.modules?.session
+        ? 'import "server-only"; export {resolveSession,getRoles} from "../session/adapter";'
+        : 'import "server-only";import type {SessionUser} from "./policy";export {defaultRoles as getRoles} from "./policy";export async function resolveSession():Promise<SessionUser|null>{throw Error("Configure getSession em src/core/auth/session.ts ou instale o módulo session.");}',
+    ),
+    output(
       "src/core/query/query-settings.generated.ts",
       "export const querySettings = " + json(config.query),
     ),

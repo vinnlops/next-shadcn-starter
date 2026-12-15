@@ -13,6 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../../src/core/auth/session", () => ({
   getSession: vi.fn(),
+  getRoles: (user) => user.roles,
   destinations: { login: "/login", authenticated: "/", denied: null },
 }));
 it("não executa GET se a sessão falhar ou não tiver o cargo", async () => {

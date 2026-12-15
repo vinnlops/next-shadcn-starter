@@ -43,9 +43,31 @@ const env = z.strictObject({
   default: z.union([z.string(), z.number(), z.boolean()]).optional(),
   values: z.array(z.string()).optional(),
 });
+export const sessionSettings = z
+  .strictObject({
+    adapter: z.enum(["custom", "http"]).default("custom"),
+    endpoint: z
+      .string()
+      .regex(/^\/(?!\/)[a-zA-Z0-9_/-]+$/)
+      .default("/auth/me"),
+    cookie: z
+      .string()
+      .regex(/^[a-zA-Z0-9_-]+$/)
+      .default("session"),
+    client: z.boolean().default(false),
+    roles: z.boolean().default(true),
+    staleTime: z.number().int().min(0).max(2147483647).default(60000),
+    refetchOnWindowFocus: z.boolean().default(true),
+  })
+  .refine(
+    (s) => s.adapter !== "http" || s.endpoint.replace(/\/+$/, "") !== "/api/session",
+    "O endpoint não pode apontar para a própria API de sessão.",
+  );
+export type SessionSettings = z.infer<typeof sessionSettings>;
 export const configSchema = z.strictObject({
   version: z.literal(1),
   project: z.strictObject({ name: slug }),
+  modules: z.strictObject({ session: sessionSettings.optional() }).optional(),
   generators: z.strictObject({ clientScreens: z.boolean() }),
   routes: z.array(route),
   providers: z

@@ -2,11 +2,11 @@ import "server-only";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { authorize, type Access } from "./policy";
-import { destinations, getSession } from "./session";
+import { destinations, getRoles, getSession } from "./session";
 
 async function check(access: Access) {
   await connection();
-  return authorize(access, getSession);
+  return authorize(access, getSession, getRoles);
 }
 export async function requirePage(access: Access, path: string) {
   const status = await check(access);
