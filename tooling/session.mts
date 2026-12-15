@@ -72,6 +72,9 @@ export type Session=z.infer<typeof sessionSchema>;`,
   const data=query.isSuccess?query.data:null;
   const status=query.isError?"error":query.isPending?"loading":data?"authenticated":"unauthenticated";
   return {session:data?.session??null,status,isGuest:status==="unauthenticated",isAuthenticated:status==="authenticated",isLoading:query.isPending,isRefreshing:query.isFetching,error:query.error,isError:query.isError,
+   roles:data?.roles??[],
+   hasAnyRole:(roles:readonly string[])=>roles.some(role=>data?.roles.includes(role)),
+   hasAllRoles:(roles:readonly string[])=>!!data&&roles.every(role=>data.roles.includes(role)),
    hasRole:(role:string)=>data?.roles.includes(role)??false,
    async refresh(){const result=await query.refetch();router.refresh();if(result.error)throw result.error;return result.data?.session??null;}
   };
