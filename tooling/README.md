@@ -158,3 +158,79 @@ Implemente `getSession` em `src/core/auth/session.ts` no servidor. Consulte uma 
 O adaptador inicial lança um erro nas rotas com sessão até ser configurado. As rotas públicas continuam funcionando. Ajuste `destinations` no mesmo arquivo. Crie a página de login antes de usar o destino padrão /login. Usuários logados em páginas de visitante vão para /. Falta de cargo resulta em página não encontrada por padrão. Configure `denied` para uma página pública de acesso negado, se desejado. Evite ciclos entre os destinos.
 
 APIs GET protegidas respondem 401 sem sessão e 403 quando o acesso é negado. A proteção gerada cobre a Screen e o GET da rota gerenciada. Mantenha metadados, layouts e fallbacks sem dados privados. Valide autorização novamente em Server Actions, acesso aos dados, handlers manuais e backend, inclusive para o recurso específico. Para reutilizar a regra no servidor, chame `await authorize({ roles: ["admin"] }, getSession)` de `src/core/auth/policy.ts` e confira o retorno 200 antes da operação. O diagnóstico local não valida o provedor de autenticação.
+
+## Módulo de sessão
+
+O módulo é opcional. Sem instalação, a proteção por ambiente continua funcionando e você pode conectar a autenticação diretamente em `src/core/auth/session.ts`. Se optar pelo módulo, mantenha a delegação desse arquivo a `source.generated.ts`. Uma implementação manual anterior é preservada e pode precisar de adaptação.
+
+### Primeiro uso
+
+```sh
+npm run module:list
+npm run module:add
+npm run module:info -- --name session
+npm run module:configure
+```
+
+No assistente, escolha **session**. Use **custom** para integrar um SDK ou outro mecanismo. Implemente `customSession()` no adaptador. A implementação inicial lança um erro até ser configurada. Use **http** para um backend que aceita um cookie de sessão. Habilite **Sessão no cliente** somente se precisar de `useSession()` e da API pública da sessão.
+
+Para instalar diretamente com HTTP, defina `API_URL` em `.env.local` com a origem confiável do backend, por exemplo `http://localhost:4000` para desenvolvimento. Em produção, use HTTPS. Revise o plano e retire `--dry-run` para aplicar.
+
+```sh
+npm run module:add -- --name session --adapter http --endpoint /auth/me --cookie session --browser true --dry-run
+npm run module:configure -- --name session --stale-time 30000 --focus true
+npm run module:configure -- --name session --edit types
+```
+
+| Opção | Padrão | Comportamento |
+| --- | --- | --- |
+| `--adapter` | custom | custom ou http |
+| `--endpoint` | /auth/me | Caminho absoluto na origem de API_URL, sem domínio, query ou credenciais |
+| `--cookie` | session | Único cookie enviado ao backend |
+| `--browser` | false | Gera o hook e GET /api/session |
+| `--roles` | true | Interpreta cargos. Quando o cliente está ativo, também os envia ao navegador |
+| `--stale-time` | 60000 | Tempo em ms até os dados serem considerados desatualizados |
+| `--focus` | true | Reconsulta dados desatualizados ao voltar à aplicação |
+
+O adaptador HTTP lê um cookie disponível no servidor Next.js. Não lê tokens do localStorage nem cookies exclusivos de outro domínio. Ausência do cookie ou resposta 401 significa visitante. Falhas de rede, outros erros HTTP e respostas incompatíveis com o schema geram erro. Não há login, logout ou renovação automática de credenciais.
+
+### Arquivos editáveis
+
+Em `module:configure`, escolha um arquivo para abrir no editor. A CLI tenta VISUAL, EDITOR e VS Code. Sem editor disponível, use o caminho exibido. Em scripts, JSON e simulações, nenhum editor é aberto.
+
+| Opção de edição | Arquivo em src/core/session | Responsabilidade |
+| --- | --- | --- |
+| types | types.ts | Schema Zod e tipo Session inferido. O exemplo espera id textual, name e roles opcionais |
+| adapter | adapter.ts | customSession, mapSession e consulta HTTP |
+| roles | roles.ts | Converter o perfil da aplicação em uma lista de cargos |
+| public | public-session.ts | Escolher os dados públicos e inferir PublicSession |
+| hook | use-session.ts | Personalizar o consumo via TanStack Query |
+
+Os dois últimos arquivos só existem com cliente habilitado. Ao mudar o formato da sessão, ajuste a interpretação dos cargos e a projeção pública. Nunca retorne a sessão privada inteira ao navegador. Omitir dados no componente React não evita que sejam transmitidos. Para usar `authorize` com um formato próprio, passe `getRoles` como terceiro argumento. As rotas gerenciadas já fazem isso.
+
+### Consumo no cliente
+
+```tsx
+"use client";
+
+import { useSession } from "@/core/session/use-session";
+
+export function AccountName() {
+  const { session, isLoading, isError, isGuest } = useSession();
+  if (isLoading) return null;
+  if (isError) return <span>Sessão indisponível</span>;
+  if (isGuest) return <span>Visitante</span>;
+  return <span>{session?.name ?? session?.id}</span>;
+}
+```
+
+O hook compartilha dados pelo QueryClient existente. Expõe ainda `status`, `isAuthenticated`, `isRefreshing`, `error`, `hasRole` e `refresh`. Depois que seu login, logout ou troca de perfil concluir, chame `await refresh()` e trate eventuais erros. Isso atualiza a consulta e solicita nova renderização dos componentes de servidor. Limpe separadamente os dados de outras consultas específicas do usuário ao trocar de conta. A verificação no cliente serve para apresentação. Continue validando as operações no servidor.
+
+### Remoção
+
+```sh
+npm run module:remove -- --name session --dry-run
+npm run module:remove -- --name session --confirm-remove
+```
+
+A remoção verifica rotas protegidas, referências estáticas e arquivos modificados. Migre dependências e preserve suas personalizações antes de remover. Para retirar somente a parte cliente, use `module:configure -- --name session --browser false` com o mesmo fluxo de revisão e confirmação. Mantenha os arquivos gerados, starter.config.json e o manifesto versionados juntos. Faça mudanças estruturais pela CLI.

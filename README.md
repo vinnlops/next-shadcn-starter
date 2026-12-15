@@ -24,6 +24,10 @@ Use `npm run cli` para escolher uma operação. Para começar com uma home míni
 
 O [guia de manutenção e acesso](tooling/README.md#manutenção) explica como remover recursos, limpar caches e configurar o acesso por sessão, cargo ou ambiente. Rotas públicas dispensam autenticação. Antes de restringir uma rota por usuário, integre [getSession](src/core/auth/session.ts) ao backend.
 
+## Módulo opcional de sessão
+
+O starter vem sem o módulo instalado. Use `npm run module:list` para consultar o estado e `npm run module:add` para escolher a origem da sessão. O [guia de sessão](tooling/README.md#módulo-de-sessão) explica como conectar o backend, editar a tipagem e atualizar a interface com `useSession()`.
+
 ## Comece pela página inicial
 
 As três rotas abaixo já estão registradas. Edite os arquivos das features e deixe os adaptadores marcados com `@generated` em `src/app` sob gestão do Toolkit.
