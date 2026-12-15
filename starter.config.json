@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "project": {
+    "name": "next-shadcn-starter"
+  },
+  "generators": {
+    "clientScreens": false
+  },
+  "routes": [],
+  "providers": [],
+  "styles": [],
+  "query": {
+    "staleTime": 300000,
+    "gcTime": 1800000,
+    "retry": 1,
+    "refetchOnWindowFocus": false
+  },
+  "env": [
+    {
+      "name": "NEXT_PUBLIC_APP_NAME",
+      "type": "string",
+      "description": "Nome público da aplicação",
+      "required": false,
+      "default": "Next Shadcn Starter"
+    },
+    {
+      "name": "NEXT_PUBLIC_DEFAULT_LANGUAGE",
+      "type": "string",
+      "description": "Idioma padrão",
+      "required": false,
+      "default": "pt-BR"
+    },
+    {
+      "name": "NEXT_PUBLIC_DEFAULT_TIMEZONE",
+      "type": "string",
+      "description": "Fuso horário",
+      "required": false,
+      "default": "America/Sao_Paulo"
+    },
+    {
+      "name": "NEXT_PUBLIC_AUTO_DETECT_LOCALE",
+      "type": "boolean",
+      "description": "Detectar idioma",
+      "required": false,
+      "default": true
+    },
+    {
+      "name": "API_URL",
+      "type": "url",
+      "description": "URL do backend",
+      "required": false
+    },
+    {
+      "name": "API_TIMEOUT_MS",
+      "type": "number",
+      "description": "Timeout do backend",
+      "required": false,
+      "default": 10000
+    }
+  ]
+}

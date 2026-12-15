@@ -1,13 +1,13 @@
 import { QueryClient } from "@tanstack/react-query";
+import { querySettings } from "./query-settings.generated";
 
 function createQueryClient(isServer: boolean) {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 5 * 60 * 1000,
-        gcTime: isServer ? Infinity : 30 * 60 * 1000,
-        retry: isServer ? 0 : 1,
-        refetchOnWindowFocus: false,
+        ...querySettings,
+        gcTime: isServer ? Infinity : querySettings.gcTime,
+        retry: isServer ? 0 : querySettings.retry,
       },
     },
   });

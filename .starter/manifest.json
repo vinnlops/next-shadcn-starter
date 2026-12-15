@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "files": {
+    ".env.example": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "9ea5677f77839021d05fbc2a25a122f6436942b03f3b5b7af8f0a8257c16783f",
+      "resources": []
+    },
+    "src/app/_composition/client-providers.generated.tsx": {
+      "ownership": "managed",
+      "generator": "composition",
+      "templateVersion": 1,
+      "hash": "cfdd58bae49e72de443ab4828d2f60760fdd8b0a1fae49d7fea417eb85e50034",
+      "resources": []
+    },
+    "src/app/_composition/server-providers.generated.tsx": {
+      "ownership": "managed",
+      "generator": "composition",
+      "templateVersion": 1,
+      "hash": "dbc6889b2ee930f6ebd7260b302abef1d79ed9776b164619932382cbe26ced55",
+      "resources": []
+    },
+    "src/app/_composition/styles.generated.ts": {
+      "ownership": "managed",
+      "generator": "composition",
+      "templateVersion": 1,
+      "hash": "ad3dfc37d52263298097984e724ca0c19b5543a6c89110efdd6c23fe585709f8",
+      "resources": []
+    },
+    "src/core/config/public-env.generated.ts": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "4516ad34562197b1772f4abffbf3b77dce0b505421d114df30ca2806d67eeea3",
+      "resources": []
+    },
+    "src/core/config/server-env.generated.ts": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "002e9207cbf458d5850c332cce263a3b01c12164322f02fc8f249042923bf1ee",
+      "resources": []
+    },
+    "src/core/query/query-settings.generated.ts": {
+      "ownership": "managed",
+      "generator": "core",
+      "templateVersion": 1,
+      "hash": "956bfbad411266dae5789dce9bd66403c71a0fa072dbd628108533a221656cc3",
+      "resources": []
+    }
+  }
+}

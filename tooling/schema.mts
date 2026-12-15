@@ -1,0 +1,93 @@
+import { z } from "zod";
+
+export const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+export const identifier = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/)
+  .refine((value) => !["__proto__", "prototype", "constructor"].includes(value));
+const route = z
+  .strictObject({
+    path: z.string(),
+    screen: z.string().optional(),
+    handler: z.string().optional(),
+    params: z.record(identifier, identifier).default({}),
+    searchParams: identifier.optional(),
+    files: z
+      .partialRecord(z.enum(["layout", "template", "loading", "error", "not-found", "metadata"]), z.string())
+      .default({}),
+  })
+  .refine((value) => Boolean(value.screen) !== Boolean(value.handler))
+  .refine(
+    (value) =>
+      !value.handler ||
+      !(value.searchParams || Object.keys(value.params).length || Object.keys(value.files).length),
+    "Handler não aceita opções de interface.",
+  );
+const env = z.strictObject({
+  name: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
+  type: z.enum(["string", "url", "number", "boolean", "enum"]),
+  description: z
+    .string()
+    .regex(/^[^\r\n]*$/)
+    .default(""),
+  required: z.boolean().default(false),
+  default: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  values: z.array(z.string()).optional(),
+});
+export const configSchema = z.strictObject({
+  version: z.literal(1),
+  project: z.strictObject({ name: slug }),
+  generators: z.strictObject({ clientScreens: z.boolean() }),
+  routes: z.array(route),
+  providers: z
+    .array(
+      z.strictObject({
+        id: slug,
+        source: z
+          .string()
+          .regex(new RegExp("^src/(?:features|shared)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.]tsx?$")),
+        boundary: z.enum(["server", "client"]),
+        enabled: z.boolean().default(true),
+        props: z.record(identifier, z.json()).default({}),
+        dependsOn: z.array(slug).default([]),
+      }),
+    )
+    .default([]),
+  styles: z
+    .array(
+      z.string().regex(new RegExp("^src/(?:features|shared)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+[.]css$")),
+    )
+    .default([]),
+  query: z.strictObject({
+    staleTime: z.number().int().nonnegative(),
+    gcTime: z.number().int().nonnegative(),
+    retry: z.number().int().nonnegative(),
+    refetchOnWindowFocus: z.boolean(),
+  }),
+  env: z.array(env),
+});
+export const manifestSchema = z.strictObject({
+  version: z.literal(1),
+  files: z.record(
+    z.string(),
+    z.strictObject({
+      ownership: z.enum(["managed", "scaffolded", "manual"]),
+      generator: z.string(),
+      templateVersion: z.literal(1),
+      hash: z.string().regex(/^[a-f0-9]{64}$/),
+      resources: z.array(z.string()),
+    }),
+  ),
+});
+
+export type Config = z.infer<typeof configSchema>;
+export type Route = Config["routes"][number];
+export type Provider = Config["providers"][number];
+export type Env = Config["env"][number];
+export type Output = {
+  path: string;
+  content: string;
+  ownership: "managed" | "scaffolded";
+  generator: string;
+  resources?: string[];
+};

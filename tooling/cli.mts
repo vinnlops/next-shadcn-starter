@@ -1,0 +1,32 @@
+import { program } from "./command.mts";
+import "./generate-commands.mts";
+import "./core-commands.mts";
+import "./checks.mts";
+import { z } from "zod";
+import { CommanderError } from "commander";
+const json = process.argv.includes("--json");
+if (json) program.exitOverride().configureOutput({ writeErr: () => {} });
+try {
+  await program.parseAsync(process.argv);
+} catch (error) {
+  const flags = program.opts();
+  const message =
+    error instanceof z.ZodError
+      ? error.issues.map((issue) => issue.path.join(".") + ": " + issue.message).join("\n")
+      : error instanceof SyntaxError
+        ? "JSON inválido. Confira a configuração e o manifesto."
+        : error instanceof Error
+          ? error.message
+          : String(error);
+  if (error instanceof CommanderError && error.exitCode === 0) process.exit(0);
+  console.error(
+    json
+      ? JSON.stringify({ error: message })
+      : flags.verbose && error instanceof Error
+        ? [message, ...(error.stack?.split("\n").filter((line) => line.startsWith("    at ")) ?? [])].join(
+            "\n",
+          )
+        : message,
+  );
+  process.exitCode = 1;
+}

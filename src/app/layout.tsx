@@ -6,7 +6,10 @@ import { AppProviders } from "@/core/providers/app-providers";
 import { publicEnv } from "@/core/config/public-env";
 import { ThemeSelector } from "@/shared/components/ThemeSelector";
 import { PageTransition } from "@/shared/shadcn/components/animate-ui/components/page-transition";
+import { RegisteredServerProviders } from "./_composition/server-providers.generated";
+import { RegisteredClientProviders } from "./_composition/client-providers.generated";
 import "./globals.css";
+import "./_composition/styles.generated";
 
 export const metadata: Metadata = {
   title: { default: publicEnv.appName, template: "%s | " + publicEnv.appName },
@@ -21,9 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <header className="mx-auto flex w-full max-w-5xl justify-end px-4 py-4">
             <ThemeSelector />
           </header>
-          <Suspense fallback={children}>
-            <PageTransition>{children}</PageTransition>
-          </Suspense>
+          <RegisteredServerProviders>
+            <RegisteredClientProviders>
+              <Suspense fallback={children}>
+                <PageTransition>{children}</PageTransition>
+              </Suspense>
+            </RegisteredClientProviders>
+          </RegisteredServerProviders>
         </AppProviders>
       </body>
     </html>
