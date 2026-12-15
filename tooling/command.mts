@@ -30,6 +30,7 @@ type Flags = Partial<
     | "feature"
     | "name"
     | "screen"
+    | "routeName"
     | "route"
     | "layout"
     | "template"

@@ -173,7 +173,7 @@ describe("validação de segmentos", () => {
     p.config.routes = [demo("/demo/[id]")];
     for (const name of ["my_page", "robots.txt", "@modal", "(.)item"])
       await fixture("src/app/" + name + "/page.tsx", "manual");
-    expect(await routeOutputs(p, [{ path: screen }])).toHaveLength(1);
+    expect((await routeOutputs(p, [{ path: screen }])).filter(o=>o.generator==="routes")).toHaveLength(1);
     expect(p.warnings).toHaveLength(2);
     await fixture("src/app/demo/[id]/route.js", "manual");
     await expect(routeOutputs(p, [{ path: screen }])).rejects.toThrow("Colisão");

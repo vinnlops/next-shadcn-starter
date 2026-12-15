@@ -9,12 +9,14 @@
   "routes": [
     {
       "path": "/",
+      "name": "home",
       "screen": "src/features/home/screens/home.screen.tsx",
       "params": {},
       "files": {}
     },
     {
       "path": "/exemplos",
+      "name": "exemplos",
       "environment": "development",
       "screen": "src/features/examples/screens/examples.screen.tsx",
       "params": {},
@@ -24,6 +26,7 @@
     },
     {
       "path": "/api/health",
+      "name": "apiHealth",
       "handler": "src/features/health/server/health.handler.ts",
       "params": {},
       "files": {}

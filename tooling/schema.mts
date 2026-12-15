@@ -15,6 +15,7 @@ export const environmentSchema = z.enum(["all", "development", "production"]);
 const route = z
   .strictObject({
     path: z.string(),
+    name: identifier.optional(),
     access: accessSchema.optional(),
     environment: environmentSchema.optional(),
     screen: z.string().optional(),

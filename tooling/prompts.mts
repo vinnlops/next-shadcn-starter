@@ -4,8 +4,8 @@ import { readdir } from "node:fs/promises";
 import type { Command } from "commander";
 import type { Flags } from "./command.mts";
 import { safePath, patches, type Project, type Change } from "./files.mts";
-import { accessSchema, slug } from "./schema.mts";
-import { routePath } from "./routes.mts";
+import { accessSchema, identifier, slug } from "./schema.mts";
+import { routeName, routePath } from "./routes.mts";
 import { entries } from "./generators.mts";
 import { showPlan } from "./output.mts";
 
@@ -203,6 +203,14 @@ export async function complete(cmd: string, project: Project, f: Flags) {
   }
   if (["gen:page", "gen:route", "gen:api", "route:configure"].includes(cmd)) {
     const current = config.routes.find((r) => r.path === f.route);
+    if (!f.routeName && f.route)
+      f.routeName = await input({
+        message: "Identificador da rota",
+        default: current?.name ?? routeName(f.route),
+        validate: (v) =>
+          (identifier.safeParse(v).success && !config.routes.some((r) => r !== current && r.name === v)) ||
+          "Identificador inválido ou em uso.",
+      });
     const keep = current ? ["Manter atual"] : [];
     if (f.access === undefined && f.roles === undefined) {
       const mode = await choose("Acesso", [...keep, "public", "guest", "authenticated", "roles"]);

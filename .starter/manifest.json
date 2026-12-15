@@ -84,6 +84,13 @@
       "hash": "956bfbad411266dae5789dce9bd66403c71a0fa072dbd628108533a221656cc3",
       "resources": []
     },
+    "src/core/routes/routes.generated.ts": {
+      "ownership": "managed",
+      "generator": "catalog",
+      "templateVersion": 1,
+      "hash": "44d9e34404d994a7b44de58519c28b40ffe43f5ff35228aac5e136b3b9cc077f",
+      "resources": []
+    },
     "src/features/examples/metadata/examples.metadata.ts": {
       "ownership": "scaffolded",
       "generator": "metadata",

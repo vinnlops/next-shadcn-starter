@@ -5,7 +5,7 @@ import type { Project } from "./files.mts";
 import { checkSync } from "./sync.mts";
 import { accessSchema, environmentSchema, slug, identifier, type Output, type Route } from "./schema.mts";
 import { entries, generate, type Resource } from "./generators.mts";
-import { routeOutputs, routeInventory, routePath } from "./routes.mts";
+import { routeCatalog, routeOutputs, routeInventory, routePath } from "./routes.mts";
 import { register, feature, name, input, parseJson, execute, type Flags } from "./command.mts";
 const physical = ["--route <path>", "caminho físico do App Router"];
 const hasScreen = ["--screen <name>", "nome da Screen"];
@@ -15,11 +15,13 @@ const screenOptions = [
   ["--server", "gerar Server Screen"],
 ];
 const policies = [
+  ["--route-name <id>", "identificador estável para URLs"],
   ["--access <mode>", "public | guest | authenticated"],
   ["--roles <list>", "cargos aceitos, separados por vírgulas"],
   ["--environment <mode>", "all | development | production"],
 ];
 function policy(route: Route, flags: Flags) {
+  if (flags.routeName !== undefined) route.name = identifier.parse(flags.routeName);
   if (flags.roles !== undefined && flags.access !== undefined) throw Error("Escolha --roles ou --access.");
   if (flags.roles !== undefined)
     route.access = accessSchema.parse({
@@ -136,6 +138,7 @@ for (const kind of ["page", "route", "api"]) {
         client: !flags.server && (flags.client ?? project.config.generators.clientScreens),
       };
       const route: Route = { path, params: {}, files: {} };
+      if (existing?.name) route.name = existing.name;
       policy(route, flags);
       const outputs: Output[] = [];
       if (kind === "api") {
@@ -230,6 +233,6 @@ register("route:check", "Validar rotas e sincronização", [], (project) => chec
 register("route:eject", "Transferir adaptadores para edição manual", [physical], async (project, flags) => {
   const route = getRoute(project, await input(flags, "route"));
   project.config.routes = project.config.routes.filter((item) => item !== route);
-  return execute(project, flags, [], { eject: route.path });
+  return execute(project, flags, [routeCatalog(project)], { eject: route.path });
 });
 register("route:sync", "Regenerar adaptadores", [], (project, flags) => syncRoutes(project, flags));

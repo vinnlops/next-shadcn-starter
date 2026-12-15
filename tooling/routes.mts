@@ -240,7 +240,7 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
     }
     if (managed.some((other) => conflict(other, manual))) throw new Error("Colisão com rota manual: " + path);
   }
-  return outputs;
+  return [...outputs, routeCatalog(project)];
 }
 
 export function screenProps(route: Route) {
@@ -265,4 +265,64 @@ export function screenProps(route: Route) {
   if (new Set(properties.map(({ prop }) => prop)).size !== properties.length)
     throw new Error("Props mapeadas em duplicidade.");
   return properties;
+}
+
+export function routeName(path: string) {
+  const parts = path.replace(/\([^)]+\)/g, "").match(/[a-zA-Z0-9_]+/g) ?? ["home"];
+  return identifier.parse(parts.map((p, i) => (i ? p[0].toUpperCase() + p.slice(1) : p)).join(""));
+}
+export function routeCatalog(project: Project): Output {
+  const names = new Set<string>();
+  const list = project.config.routes.map((route) => {
+    const name = (route.name ??= routeName(route.path));
+    if (names.has(name)) throw Error("Identificador de rota duplicado: " + name + ". Use --route-name.");
+    names.add(name);
+    const path = route.path.replace(/\/\([^)]+\)/g, "") || "/";
+    return {
+      name,
+      path,
+      kind: route.handler ? "api" : "page",
+      access: route.access ?? "public",
+      environment: route.environment ?? "all",
+    };
+  });
+  const methods = list.map(({ name, path }) => {
+    const fields = Object.entries(routePath(path).params);
+    const query = fields.some(([k]) => k === "query") ? "$query" : "query";
+    const props = fields.map(
+      ([key, p]) =>
+        key + (p.optional ? "?" : "") + ":" + (p.type === "string" ? "Segment" : "readonly Segment[]"),
+    );
+    const optional = fields.every(([, p]) => p.optional);
+    return (
+      name +
+      ": (args:{" +
+      [...props, query + "?:Query"].join(";") +
+      "}" +
+      (optional ? "={}" : "") +
+      ")=>build(" +
+      JSON.stringify(path) +
+      ",args,args." +
+      query +
+      ")"
+    );
+  });
+  return {
+    path: "src/core/routes/routes.generated.ts",
+    generator: "catalog",
+    ownership: "managed",
+    content:
+      (methods.length
+        ? "import {build,type Query" +
+          (methods.some((m) => m.includes(":Segment") || m.includes("readonly Segment"))
+            ? ",type Segment"
+            : "") +
+          '} from "./build";'
+        : "") +
+      "export const routeList=" +
+      JSON.stringify(list) +
+      " as const; export const routes={" +
+      methods.join(",") +
+      "};",
+  };
 }
