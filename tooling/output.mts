@@ -56,10 +56,11 @@ export function report(name: string, project: Project, result: unknown) {
   }
   const data = result as Record<string, unknown>;
   if (name === "route:list") {
-    const rows = [["Rota física", "Tipo", "Feature", "Gestão", "Acesso", "Ambiente"]];
+    const rows = [["Rota física", "Nome", "Tipo", "Feature", "Gestão", "Acesso", "Ambiente"]];
     for (const route of project.config.routes)
       rows.push([
         route.path,
+        route.name ?? "—",
         route.handler ? "GET" : "Page",
         (route.screen ?? route.handler ?? "").split("/")[2],
         "Gerenciada",
@@ -67,11 +68,12 @@ export function report(name: string, project: Project, result: unknown) {
         route.environment ?? "all",
       ]);
     if (project.config.modules?.session?.client)
-      rows.push(["/api/session", "GET", "—", "Session", "Público", "all"]);
+      rows.push(["/api/session", "—", "GET", "—", "Session", "Público", "all"]);
     for (const file of data.files as string[]) {
       if (project.manifest.files[file]?.ownership === "managed") continue;
       rows.push([
         file.slice(7, file.lastIndexOf("/")) || "/",
+        "—",
         file.includes("/route.") ? "Handler" : "Page",
         "—",
         "Manual",

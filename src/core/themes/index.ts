@@ -54,14 +54,14 @@ export function useTheme() {
   const theme = usePalette((s) => s.theme),
     isReady = usePalette((s) => s.ready);
   const mode: Mode = isReady && (preference === "light" || preference === "dark") ? preference : "system";
-  const resolvedMode = isReady && resolvedTheme === "dark" ? "dark" : "light";
+  const resolvedMode: "light" | "dark" = isReady && resolvedTheme === "dark" ? "dark" : "light";
   return {
     theme,
     themes,
     mode,
     modes,
     defaultTheme,
-    resolvedMode:resolvedMode as 'light'|'dark',
+    resolvedMode,
     isReady,
     isDark: resolvedMode === "dark",
     isLight: resolvedMode === "light",
@@ -73,7 +73,7 @@ export function useTheme() {
       setTheme(defaultTheme);
       set("system");
     },
-  };
+  } as const;
 }
 function setTokens(values: Tokens) {
   for (const [key, value] of Object.entries(values)) {
