@@ -24,7 +24,10 @@ export function routePath(value: string, manual = false) {
       const key = identifier.parse(optional?.[1] ?? dynamic?.[2]);
       if (Object.hasOwn(params, key)) throw new Error("Parâmetro duplicado: " + key);
       catchAll = Boolean(optional || dynamic?.[1]);
-      params[key] = { type: catchAll ? "string[]" : "string", optional: Boolean(optional) };
+      params[key] = {
+        type: catchAll ? "string[]" : "string",
+        optional: Boolean(optional),
+      };
       url.push(optional ? "[[...]]" : catchAll ? "[...]" : "[]");
     } else {
       if (!manual) slug.parse(part);
@@ -32,12 +35,18 @@ export function routePath(value: string, manual = false) {
       url.push(part);
     }
   }
-  return { directory: ["src/app", ...parts].join("/"), params, url: "/" + url.join("/") };
+  return {
+    directory: ["src/app", ...parts].join("/"),
+    params,
+    url: "/" + url.join("/"),
+  };
 }
 
 export async function routeInventory(root: string, includeSpecial = false) {
   async function walk(dir: string): Promise<string[]> {
-    const entries = await readdir(await safePath(root, dir), { withFileTypes: true });
+    const entries = await readdir(await safePath(root, dir), {
+      withFileTypes: true,
+    });
     const nested = await Promise.all(
       entries.flatMap((item) =>
         item.isDirectory() && !item.name.startsWith("_") ? [walk(dir + "/" + item.name)] : [],
@@ -98,7 +107,13 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
   const outputs: Output[] = [];
   const existing = await routeInventory(project.root, true);
   const add = (path: string, content: string, resource: string) =>
-    outputs.push({ path, content, ownership: "managed", generator: "routes", resources: [resource] });
+    outputs.push({
+      path,
+      content,
+      ownership: "managed",
+      generator: "routes",
+      resources: [resource],
+    });
 
   for (const route of project.config.routes) {
     const parsed = routePath(route.path);
@@ -113,14 +128,39 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
     if (!sources.has(source) && (await read(project.root, source)) === null)
       throw new Error("Implementação ausente: " + source);
 
+    const restricted = route.access && route.access !== "public";
+    const access = JSON.stringify(route.access);
+    const disabled =
+      route.environment && route.environment !== "all"
+        ? "process.env.NODE_ENV !== " + JSON.stringify(route.environment)
+        : "";
     if (route.handler) {
-      add(target, "export { GET } from " + imported + ";\n", route.path);
+      const handler = restricted
+        ? 'import {protectedGet} from "@/core/auth/access"; import {GET as handle} from ' +
+          imported +
+          "; const allowed=protectedGet(" +
+          access +
+          ",handle);"
+        : "import {GET as allowed} from " + imported + ";";
+      const code = disabled
+        ? handler +
+          "export async function GET(...args:Parameters<typeof allowed>){if(" +
+          disabled +
+          ")return new Response(null,{status:404});return allowed(...args);}"
+        : restricted
+          ? handler + "export {allowed as GET};"
+          : "export { GET } from " + imported + ";\n";
+      add(target, code, route.path);
     } else {
       const props = screenProps(route);
       const attributes = props
         .map(({ prop, key }) => prop + "={" + (key ? "values[" + JSON.stringify(key) + "]" : "search") + "}")
         .join(" ");
       const args = Object.keys(params).length || route.searchParams;
+      const guard = disabled ? "if(" + disabled + ")notFound();" : "";
+      const imports =
+        (disabled ? 'import {notFound} from "next/navigation";' : "") +
+        (restricted ? 'import {requirePage} from "@/core/auth/access";' : "");
       const fields = Object.entries(params)
         .map(([key, prop]) => key + (prop.optional ? "?" : "") + ": " + prop.type)
         .join("; ");
@@ -130,9 +170,16 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
         (route.searchParams ? "searchParams: Promise<Record<string, string | string[] | undefined>>;" : "") +
         " }";
       const metadata = route.files.metadata
-        ? "export { metadata } from " + JSON.stringify(moduleName(route.files.metadata)) + ";\n"
+        ? disabled
+          ? "import {metadata as info} from " +
+            JSON.stringify(moduleName(route.files.metadata)) +
+            "; export const metadata=" +
+            disabled +
+            "?{}:info;"
+          : "export { metadata } from " + JSON.stringify(moduleName(route.files.metadata)) + ";\n"
         : "";
       const body =
+        (restricted ? "await requirePage(" + access + "," + JSON.stringify(parsed.url) + ");" : "") +
         (fields ? "const values = await props.params;\n" : "") +
         (route.searchParams ? "const search = await props.searchParams;\n" : "") +
         "return <Screen " +
@@ -146,9 +193,17 @@ export async function routeOutputs(project: Project, staged: Output[] = []) {
           "}\n" +
           "export default function Page(props: " +
           type +
-          ") { return <Suspense fallback={null}><RouteContent {...props} /></Suspense>; }\n"
-        : "export default function Page() {" + body + "}\n";
-      add(target, "import Screen from " + imported + ";\n" + metadata + component, route.path);
+          ") { " +
+          guard +
+          " return <Suspense fallback={null}><RouteContent {...props} /></Suspense>; }\n"
+        : restricted
+          ? 'import {Suspense} from "react"; async function RouteContent(){' +
+            body +
+            "}export default function Page(){" +
+            guard +
+            "return <Suspense fallback={null}><RouteContent/></Suspense>;}"
+          : "export default function Page() {" + guard + body + "}\n";
+      add(target, imports + "import Screen from " + imported + ";\n" + metadata + component, route.path);
     }
     for (const [kind, path] of Object.entries(route.files)) {
       if (!sources.has(path) && (await read(project.root, path)) === null)
@@ -190,10 +245,17 @@ export function screenProps(route: Route) {
     if (!Object.hasOwn(params, key)) throw new Error("Parâmetro desconhecido: " + key);
   }
   const properties: (Param & { prop: string; key?: string })[] = Object.entries(params).map(
-    ([key, value]) => ({ key, prop: Object.hasOwn(route.params, key) ? route.params[key] : key, ...value }),
+    ([key, value]) => ({
+      key,
+      prop: Object.hasOwn(route.params, key) ? route.params[key] : key,
+      ...value,
+    }),
   );
   if (route.searchParams)
-    properties.push({ prop: route.searchParams, type: "Record<string, string | string[] | undefined>" });
+    properties.push({
+      prop: route.searchParams,
+      type: "Record<string, string | string[] | undefined>",
+    });
   if (properties.some(({ prop }) => prop === "key" || prop === "ref"))
     throw new Error("Mapeie key/ref para outra propriedade com --params.");
   if (new Set(properties.map(({ prop }) => prop)).size !== properties.length)

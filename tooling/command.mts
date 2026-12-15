@@ -16,6 +16,9 @@ program
   .option("--non-interactive", "desabilitar prompts");
 type Flags = Partial<
   Record<
+    | "access"
+    | "roles"
+    | "environment"
     | "feature"
     | "name"
     | "screen"
@@ -113,7 +116,19 @@ async function execute(project: Project, flags: Flags, outputs: Output[], settin
   const changes = await plan(project, outputs, settings);
   const removed = changes.filter((change) => change.content === null);
   if (!flags.dryRun && !flags.diff) {
-    if (flags.interactive && changes.length) await review(changes);
+    if (flags.interactive && changes.length) {
+      const route = project.config.routes.find((r) => r.path === flags.route);
+      if (route)
+        console.log(
+          "Rota",
+          route.path,
+          "· acesso",
+          typeof route.access === "object" ? route.access.roles.join(", ") : (route.access ?? "public"),
+          "· ambiente",
+          route.environment ?? "all",
+        );
+      await review(changes);
+    }
     if (removed.length && !flags.confirmRemove && !flags.interactive)
       throw new Error(
         "Revise com --diff e autorize com --confirm-remove: " +

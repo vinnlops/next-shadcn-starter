@@ -15,6 +15,7 @@
     },
     {
       "path": "/exemplos",
+      "environment": "development",
       "screen": "src/features/examples/screens/examples.screen.tsx",
       "params": {},
       "files": {

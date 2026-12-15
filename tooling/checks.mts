@@ -88,5 +88,26 @@ register("project:doctor", "Diagnosticar a instalação local", [], async (proje
   }
   const divergent = await integrity(project);
   if (missing.length || divergent.length) process.exitCode = 1;
-  return { node: process.version, configVersion: project.config.version, missing, divergent };
+  const restricted = project.config.routes.filter((r) => r.access && r.access !== "public");
+  if (restricted.length) {
+    project.warnings.push(
+      "Rotas com sessão: " +
+        restricted.map((r) => r.path).join(", ") +
+        ". Confira getSession e os destinos em src/core/auth/session.ts. O diagnóstico não consulta o backend.",
+    );
+    for (const file of ["session", "access", "policy"]) {
+      const path = "src/core/auth/" + file + ".ts";
+      if ((await read(project.root, path)) === null) {
+        missing.push(path);
+        process.exitCode = 1;
+      }
+    }
+  }
+  return {
+    node: process.version,
+    configVersion: project.config.version,
+    missing,
+    divergent,
+    warnings: project.warnings,
+  };
 });

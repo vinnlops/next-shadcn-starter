@@ -3,7 +3,7 @@ import { basename } from "node:path";
 import { z } from "zod";
 import type { Project } from "./files.mts";
 import { checkSync } from "./sync.mts";
-import { slug, identifier, type Output, type Route } from "./schema.mts";
+import { accessSchema, environmentSchema, slug, identifier, type Output, type Route } from "./schema.mts";
 import { entries, generate, type Resource } from "./generators.mts";
 import { routeOutputs, routeInventory, routePath } from "./routes.mts";
 import { register, feature, name, input, parseJson, execute, type Flags } from "./command.mts";
@@ -14,7 +14,22 @@ const screenOptions = [
   ["--client", "gerar Client Screen"],
   ["--server", "gerar Server Screen"],
 ];
+const policies = [
+  ["--access <mode>", "public | guest | authenticated"],
+  ["--roles <list>", "cargos aceitos, separados por vírgulas"],
+  ["--environment <mode>", "all | development | production"],
+];
+function policy(route: Route, flags: Flags) {
+  if (flags.roles !== undefined && flags.access !== undefined) throw Error("Escolha --roles ou --access.");
+  if (flags.roles !== undefined)
+    route.access = accessSchema.parse({
+      roles: flags.roles.split(",").map((v) => v.trim()),
+    });
+  if (flags.access !== undefined) route.access = accessSchema.parse(flags.access);
+  if (flags.environment !== undefined) route.environment = environmentSchema.parse(flags.environment);
+}
 const routeOptions = [
+  ...policies,
   physical,
   ["--params <json>", "mapa parâmetro → prop"],
   ["--search-params <prop>", "prop dos parâmetros da query"],
@@ -88,7 +103,11 @@ register(
     for (const kind of new Set(selected)) {
       if (!Object.hasOwn(entries, kind)) throw new Error("Recurso desconhecido: " + kind);
       outputs.push(
-        await generate(kind, { feature: id, name: id, client: project.config.generators.clientScreens }),
+        await generate(kind, {
+          feature: id,
+          name: id,
+          client: project.config.generators.clientScreens,
+        }),
       );
     }
     return execute(project, flags, outputs);
@@ -101,7 +120,7 @@ for (const kind of ["page", "route", "api"]) {
     [
       feature,
       hasScreen,
-      ...(kind === "api" ? [physical] : routeOptions),
+      ...(kind === "api" ? [physical, ...policies] : routeOptions),
       ...(kind === "page" ? screenOptions : []),
     ],
     async (project, flags) => {
@@ -117,6 +136,7 @@ for (const kind of ["page", "route", "api"]) {
         client: !flags.server && (flags.client ?? project.config.generators.clientScreens),
       };
       const route: Route = { path, params: {}, files: {} };
+      policy(route, flags);
       const outputs: Output[] = [];
       if (kind === "api") {
         const handler = await generate("api", data);
@@ -162,12 +182,31 @@ register(
   routeOptions,
   async (project, flags) => {
     const route = getRoute(project, await input(flags, "route"));
-    if (!route.screen) throw new Error("A rota selecionada é um Route Handler.");
+    policy(route, flags);
+    if (!route.screen) {
+      if (
+        [
+          flags.params,
+          flags.searchParams,
+          flags.layout,
+          flags.template,
+          flags.loading,
+          flags.error,
+          flags.notFound,
+          flags.metadata,
+        ].some((value) => value !== undefined)
+      )
+        throw Error("API não aceita opções de interface.");
+      return syncRoutes(project, flags);
+    }
     const staged: Output[] = [];
     await configureRoute(
       route,
       flags,
-      { feature: route.screen.split("/")[2], name: basename(route.screen, ".screen.tsx") },
+      {
+        feature: route.screen.split("/")[2],
+        name: basename(route.screen, ".screen.tsx"),
+      },
       staged,
     );
     return syncRoutes(project, flags, staged);

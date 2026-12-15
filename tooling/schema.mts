@@ -5,9 +5,18 @@ export const identifier = z
   .string()
   .regex(/^[A-Za-z_][A-Za-z0-9_]*$/)
   .refine((value) => !["__proto__", "prototype", "constructor"].includes(value));
+export const accessSchema = z.union([
+  z.enum(["public", "authenticated", "guest"]),
+  z.strictObject({
+    roles: z.array(z.string().regex(/^[a-zA-Z][\w:-]*$/)).min(1),
+  }),
+]);
+export const environmentSchema = z.enum(["all", "development", "production"]);
 const route = z
   .strictObject({
     path: z.string(),
+    access: accessSchema.optional(),
+    environment: environmentSchema.optional(),
     screen: z.string().optional(),
     handler: z.string().optional(),
     params: z.record(identifier, identifier).default({}),

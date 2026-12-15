@@ -4,7 +4,7 @@ import { readdir } from "node:fs/promises";
 import type { Command } from "commander";
 import type { Flags } from "./command.mts";
 import { safePath, patches, type Project, type Change } from "./files.mts";
-import { slug } from "./schema.mts";
+import { accessSchema, slug } from "./schema.mts";
 import { routePath } from "./routes.mts";
 import { entries } from "./generators.mts";
 import { showPlan } from "./output.mts";
@@ -155,6 +155,26 @@ export async function complete(cmd: string, project: Project, f: Flags) {
       default: config.generators.clientScreens,
     });
     f.server = !f.client;
+  }
+  if (["gen:page", "gen:route", "gen:api", "route:configure"].includes(cmd)) {
+    const current = config.routes.find((r) => r.path === f.route);
+    const keep = current ? ["Manter atual"] : [];
+    if (f.access === undefined && f.roles === undefined) {
+      const mode = await choose("Acesso", [...keep, "public", "guest", "authenticated", "roles"]);
+      if (mode === "roles")
+        f.roles = await input({
+          message: "Cargos separados por vírgulas",
+          validate: (v) =>
+            accessSchema.safeParse({ roles: v.split(",").map((x) => x.trim()) }).success ||
+            "Informe cargos válidos.",
+        });
+      else if (mode !== "Manter atual" && (current || mode !== "public")) f.access = mode;
+    }
+    if (f.environment === undefined) {
+      const mode = await choose("Ambiente", [...keep, "all", "development", "production"]);
+      if (mode !== "Manter atual" && (current || mode !== "all")) f.environment = mode;
+    }
+    if (current?.handler) return;
   }
   if (["gen:page", "gen:route", "route:configure"].includes(cmd)) {
     const options = ["loading", "error", "notFound", "metadata"] as const;

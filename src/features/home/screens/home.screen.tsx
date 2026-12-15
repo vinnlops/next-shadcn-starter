@@ -5,7 +5,12 @@ import { Center, Row, Section, Stack } from "@/shared/components/Layout";
 import { PageLayout } from "@/shared/components/PageLayout";
 import { Typography } from "@/shared/components/ui/Typography";
 import { buttonVariants } from "@/shared/shadcn/components/ui/button-variants";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/shadcn/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/shadcn/components/ui/card";
 import { Separator } from "@/shared/shadcn/components/ui/separator";
 
 export default function HomeScreen() {
@@ -36,7 +41,8 @@ export default function HomeScreen() {
           <CardContent>
             <Stack>
               <Typography variant="code" className="wrap-anywhere p-3">
-                npm run gen:page -- --feature about --screen about --route /sobre --dry-run
+                npm run gen:page -- --feature about --screen about --route
+                /sobre --dry-run
               </Typography>
               <Typography variant="muted">
                 Para criar a página, repita o comando sem{" "}
@@ -45,11 +51,14 @@ export default function HomeScreen() {
             </Stack>
           </CardContent>
         </Card>
-        <Center>
-          <Link className={buttonVariants({ size: "lg" })} href="/exemplos">
-            Explorar componentes <ArrowRight data-icon="inline-end" aria-hidden="true" />
-          </Link>
-        </Center>
+        {process.env.NODE_ENV === "development" && (
+          <Center>
+            <Link className={buttonVariants({ size: "lg" })} href="/exemplos">
+              Explorar componentes{" "}
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Center>
+        )}
       </Section>
     </PageLayout>
   );

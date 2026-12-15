@@ -38,13 +38,15 @@ export function report(name: string, project: Project, result: unknown) {
   }
   const data = result as Record<string, unknown>;
   if (name === "route:list") {
-    const rows = [["Rota física", "Tipo", "Feature", "Gestão"]];
+    const rows = [["Rota física", "Tipo", "Feature", "Gestão", "Acesso", "Ambiente"]];
     for (const route of project.config.routes)
       rows.push([
         route.path,
         route.handler ? "GET" : "Page",
         (route.screen ?? route.handler ?? "").split("/")[2],
         "Gerenciada",
+        typeof route.access === "object" ? route.access.roles.join(", ") : (route.access ?? "public"),
+        route.environment ?? "all",
       ]);
     for (const file of data.files as string[]) {
       if (project.manifest.files[file]?.ownership === "managed") continue;
@@ -53,6 +55,8 @@ export function report(name: string, project: Project, result: unknown) {
         file.includes("/route.") ? "Handler" : "Page",
         "—",
         "Manual",
+        "—",
+        "—",
       ]);
     }
     table(rows);
@@ -87,6 +91,13 @@ export function report(name: string, project: Project, result: unknown) {
       );
     }
   } else if (data.valid === true) console.log(chalk.green("✓ Validação concluída."));
-  else console.log(inspect(result, { colors: !!chalk.level, depth: null, maxArrayLength: null }));
+  else
+    console.log(
+      inspect(result, {
+        colors: !!chalk.level,
+        depth: null,
+        maxArrayLength: null,
+      }),
+    );
   for (const warning of (data.warnings as string[]) ?? []) console.log(chalk.yellow("! " + warning));
 }
