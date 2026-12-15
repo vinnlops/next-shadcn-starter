@@ -9,13 +9,14 @@ const program = new Command().name("starter").description("Automação do Next.j
 program
   .option("--dry-run", "planejar sem escrever")
   .option("--diff", "mostrar o patch dos arquivos")
-  .option("--confirm-remove", "autorizar a remoção de adaptadores obsoletos")
+  .option("--confirm-remove", "autorizar a remoção dos arquivos revisados")
   .option("--yes", "dispensar prompts de confirmação quando seguro")
   .option("--verbose", "mostrar detalhes dos erros")
   .option("--json", "responder em JSON")
   .option("--non-interactive", "desabilitar prompts");
 type Flags = Partial<
   Record<
+    | "mode"
     | "access"
     | "roles"
     | "environment"
@@ -39,6 +40,8 @@ type Flags = Partial<
 > &
   Partial<
     Record<
+      | "confirmDependencies"
+      | "dependencies"
       | "interactive"
       | "client"
       | "server"
@@ -68,6 +71,10 @@ function register(
       safePrompt(original) &&
       (required(name).some((field) => original[field] === undefined) ||
         (name === "route:configure" && Object.keys(current.opts()).length === 1) ||
+        (["project:reset", "project:clean", "feature:remove", "resource:remove"].includes(name) &&
+          !original.confirmRemove &&
+          !original.dryRun &&
+          !original.diff) ||
         name === "core:sync" ||
         name === "route:sync");
     while (true) {
@@ -127,9 +134,10 @@ async function execute(project: Project, flags: Flags, outputs: Output[], settin
           "· ambiente",
           route.environment ?? "all",
         );
-      await review(changes);
+      for (const warning of project.warnings) console.log("! " + warning);
+      await review(changes, !!settings?.edits);
     }
-    if (removed.length && !flags.confirmRemove && !flags.interactive)
+    if ((removed.length || (settings?.edits && changes.length)) && !flags.confirmRemove && !flags.interactive)
       throw new Error(
         "Revise com --diff e autorize com --confirm-remove: " +
           removed.map((change) => change.path).join(", "),

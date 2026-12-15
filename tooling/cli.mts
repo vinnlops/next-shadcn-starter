@@ -4,6 +4,7 @@ import { safePrompt, program } from "./command.mts";
 import "./generate-commands.mts";
 import "./core-commands.mts";
 import "./checks.mts";
+import "./maintenance.mts";
 import { z } from "zod";
 import { CommanderError } from "commander";
 const json = process.argv.includes("--json");

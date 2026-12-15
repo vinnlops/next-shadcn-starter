@@ -59,8 +59,17 @@ export async function openProject(root: string) {
 }
 
 export type Project = Awaited<ReturnType<typeof openProject>>;
-export type Change = { path: string; previous: string | null; content: string | null };
-export type Settings = { reconcile?: Set<string>; repair?: boolean; eject?: string };
+export type Change = {
+  path: string;
+  previous: string | null;
+  content: string | null;
+};
+export type Settings = {
+  edits?: Change[];
+  reconcile?: Set<string>;
+  repair?: boolean;
+  eject?: string;
+};
 
 function isAdapter(path: string) {
   return /^src\/app\/(?:[^/]+\/)*(?:route\.ts|(?:page|layout|template|loading|error|not-found)\.tsx)$/.test(
@@ -70,12 +79,24 @@ function isAdapter(path: string) {
 export async function plan(
   project: Project,
   outputs: Output[],
-  { reconcile, repair = false, eject }: Settings = {},
+  { reconcile, repair = false, eject, edits = [] }: Settings = {},
 ) {
   const { root, config, manifest, snapshots } = project;
   const files = { ...manifest.files };
   const changes: Change[] = [];
   const names = new Set<string>();
+  for (const change of edits) {
+    const { path, content } = change;
+    if (
+      !/^src\/features\/[a-z][a-z0-9-]*\/.+\.[jt]sx?$/.test(path) ||
+      (files[path] && files[path].ownership !== "scaffolded")
+    )
+      throw Error("Recurso inválido: " + path);
+    names.add(path.toLowerCase());
+    if (content === null) delete files[path];
+    else if (files[path]) files[path] = { ...files[path], hash: hash(content) };
+    changes.push(change);
+  }
   if (eject !== undefined) {
     const adapters = Object.entries(files).filter(
       ([, entry]) =>
@@ -114,7 +135,13 @@ export async function plan(
       path === ".env.example"
         ? "# @generated Managed by Starter Toolkit\n" + output.content
         : await format((ownership === "managed" ? header : "") + output.content, { filepath: path });
-    files[path] = { ownership, generator, templateVersion: 1, hash: hash(content), resources };
+    files[path] = {
+      ownership,
+      generator,
+      templateVersion: 1,
+      hash: hash(content),
+      resources,
+    };
     if (previous === null || hash(previous) !== hash(content)) changes.push({ path, previous, content });
   }
   for (const [path, entry] of Object.entries(files)) {

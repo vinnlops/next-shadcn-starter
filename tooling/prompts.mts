@@ -21,7 +21,7 @@ function choose(message: string, choices: string[]) {
 export async function menu(commands: readonly Command[]) {
   const groups: Record<string, string[]> = {
     "Gerar recursos": ["gen"],
-    "Features e Screens": ["feature", "screen"],
+    "Features e Screens": ["feature", "screen", "resource"],
     Rotas: ["route"],
     Infraestrutura: ["core", "style", "query"],
     Arquitetura: ["arch"],
@@ -39,7 +39,10 @@ export async function menu(commands: readonly Command[]) {
 }
 
 export function required(cmd: string): Array<keyof Flags> {
-  if (cmd === "gen:feature" || cmd === "feature:info" || cmd === "screen:list") return ["feature"];
+  if (cmd === "project:reset") return ["mode"];
+  if (cmd === "resource:remove") return ["source"];
+  if (cmd === "feature:remove" || cmd === "gen:feature" || cmd === "feature:info" || cmd === "screen:list")
+    return ["feature"];
   if (["gen:page", "gen:api", "gen:route"].includes(cmd)) return ["feature", "screen", "route"];
   if (cmd.startsWith("gen:") || cmd === "screen:info") return ["feature", "name"];
   if (cmd === "route:bind") return ["route", "source"];
@@ -69,9 +72,38 @@ const newSlug = (message: string) =>
 
 export async function complete(cmd: string, project: Project, f: Flags) {
   const { config, root } = project;
+  if (cmd === "project:reset") {
+    f.mode ??= await choose("Redefinir", ["examples", "minimal"]);
+    return;
+  }
+  if (cmd === "project:clean") {
+    f.mode ??= await choose("Limpar cache", ["all", "next", "typescript"]);
+    f.dependencies ??= await confirm({
+      message: "Também excluir node_modules? Será necessário npm ci.",
+      default: false,
+    });
+    return;
+  }
+  if (cmd === "resource:remove") {
+    const paths = Object.keys(project.manifest.files).filter(
+      (p) => p.startsWith("src/features/") && project.manifest.files[p].ownership === "scaffolded",
+    );
+    if (!f.source) {
+      const id = await choose("Feature", [...new Set(paths.map((p) => p.split("/")[2]))]);
+      f.source = await choose(
+        "Recurso",
+        paths.filter((p) => p.split("/")[2] === id),
+      );
+    }
+    return;
+  }
   const fields = required(cmd);
   const features = async () =>
-    (await readdir(await safePath(root, "src/features"), { withFileTypes: true }))
+    (
+      await readdir(await safePath(root, "src/features"), {
+        withFileTypes: true,
+      })
+    )
       .filter((item) => item.isDirectory() && slug.safeParse(item.name).success)
       .map((item) => item.name);
   for (const key of fields) {
@@ -142,7 +174,10 @@ export async function complete(cmd: string, project: Project, f: Flags) {
       await checkbox({
         message: "Recursos",
         required: true,
-        choices: Object.keys(entries).map((value) => ({ value, checked: value === "screen" })),
+        choices: Object.keys(entries).map((value) => ({
+          value,
+          checked: value === "screen",
+        })),
       })
     ).join(",");
   if (["gen:screen", "gen:page"].includes(cmd) && !f.client && !f.server) {
@@ -180,14 +215,17 @@ export async function complete(cmd: string, project: Project, f: Flags) {
     const options = ["loading", "error", "notFound", "metadata"] as const;
     const choices = options.filter((key) => f[key] === undefined).map((value) => ({ value, name: value }));
     if (choices.length)
-      for (const key of await checkbox({ message: "Recursos opcionais (espaço para marcar)", choices })) {
+      for (const key of await checkbox({
+        message: "Recursos opcionais (espaço para marcar)",
+        choices,
+      })) {
         if (key === "metadata") f.metadata = true;
         else f[key] = await choose(key, ["custom", "default", "inherit", "none"]);
       }
   }
 }
 
-export async function review(changes: Change[]) {
+export async function review(changes: Change[], destructive = false) {
   showPlan(changes);
   while (true) {
     const action = await choose("Continuar?", ["Aplicar", "Ver diferenças", "Voltar", "Cancelar"]);
@@ -198,8 +236,11 @@ export async function review(changes: Change[]) {
     if (action === "Voltar") throw new Back();
     if (action === "Cancelar") throw new Cancelled();
     if (
-      changes.some((c) => c.content === null) &&
-      !(await confirm({ message: "Excluir os arquivos indicados?", default: false }))
+      (destructive || changes.some((c) => c.content === null)) &&
+      !(await confirm({
+        message: "Confirmar operação destrutiva?",
+        default: false,
+      }))
     )
       throw new Cancelled();
     return;
