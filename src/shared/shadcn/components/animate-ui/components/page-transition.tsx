@@ -387,6 +387,12 @@ function PageTransition({
   const effectRef = React.useRef<Effect>('fade');
   const id = React.useId();
   const className = `page-transition-${id.replace(/[^a-z0-9]/gi, '')}`;
+  // Apply the browser-only transition style after hydration, preserving overrides.
+  React.useLayoutEffect(() => {
+    if (localRef.current && props.style?.viewTransitionClass === undefined) {
+      localRef.current.style.setProperty('view-transition-class', 'page-transition ' + className);
+    }
+  }, [className, key, props.style?.viewTransitionClass]);
 
   React.useLayoutEffect(() => {
     effectRef.current =
@@ -441,10 +447,7 @@ function PageTransition({
         ref={localRef}
         data-slot="page-transition"
         {...props}
-        style={{
-          viewTransitionClass: `page-transition ${className}`,
-          ...props.style,
-        }}
+        style={props.style}
       >
         <style href="page-transition" precedence="default">
           {CLIP}
